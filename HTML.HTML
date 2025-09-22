@@ -1,0 +1,1389 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Advanced Media Launcher Pro</title>
+
+    <!-- CDNs for libraries -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/idb@7/build/umd.js"></script>
+
+    <style>
+        :root {
+            --ease-out: cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        [data-theme="liquid-aurora"] {
+            --text-color: #f0f0f5; --muted-text-color: #a39eaf; --bg-color: #0d0b12; --glass-color: rgba(18, 16, 28, 0.4);
+            --glass-border-color: rgba(138, 77, 255, 0.2); --card-hover-border-color: rgba(138, 77, 255, 0.6);
+            --accent-color-1: #8a4dff; --accent-color-2: #00c2ff; --success-color: #00d486; --danger-color: #ff477e; --vpn-color: #ff9800;
+        }
+        [data-theme="amethyst-night"] {
+            --text-color: #FFFFFF; --muted-text-color: #b3b0c4; --bg-color: #100f1a; --glass-color: rgba(23, 22, 38, 0.5);
+            --glass-border-color: rgba(189, 147, 249, 0.2); --card-hover-border-color: rgba(189, 147, 249, 0.5);
+            --accent-color-1: #5e72e4; --accent-color-2: #2dd8fe; --success-color: #2dce89; --danger-color: #f5365c; --vpn-color: #f5365c;
+        }
+        [data-theme="solaris-flare"] {
+            --text-color: #f2f2f2; --muted-text-color: #c7bca9; --bg-color: #1a0f00; --glass-color: rgba(43, 27, 0, 0.4);
+            --glass-border-color: rgba(255, 165, 0, 0.25); --card-hover-border-color: rgba(255, 165, 0, 0.7);
+            --accent-color-1: #ff8c00; --accent-color-2: #ffc107; --success-color: #4caf50; --danger-color: #f44336; --vpn-color: #2196F3;
+        }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes toastOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(100%); } }
+
+        body { font-family: 'Poppins', sans-serif; color: var(--text-color); background-color: var(--bg-color); min-height: 100vh; padding-top: 2rem; padding-bottom: 2rem; transition: background-color 0.4s ease; overflow-x: hidden; }
+        .glass-panel { background: var(--glass-color); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--glass-border-color); border-radius: 1.25rem; padding: 1.5rem; box-shadow: 0 4px 24px 0 rgba(0, 0, 0, 0.15); transition: background-color 0.2s ease, border-color 0.2s ease; position: relative; overflow: hidden; }
+        .card.glass-panel { transition: box-shadow 0.2s var(--ease-out), opacity 0.3s ease, transform 0.2s var(--ease-out), border-color 0.2s var(--ease-out), border-left-color 0.2s ease; cursor: pointer; }
+        .card.glass-panel:hover { box-shadow: 0 8px 30px 0 rgba(0, 0, 0, 0.2); border-color: var(--card-hover-border-color); transform: translateY(-3px); }
+        .card.is-focused { border-color: var(--accent-color-2) !important; box-shadow: 0 0 25px color-mix(in srgb, var(--accent-color-2) 40%, transparent) !important; transform: scale(1.02) translateY(-2px); }
+        .card.draggable { cursor: grab; }
+        .card-title { color: var(--text-color); font-weight: 600; }
+        .card-text, .card-meta-text { color: var(--muted-text-color); opacity: 0.9; }
+        .form-control, .form-select, .btn-group>.btn { background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border-color); color: var(--text-color); }
+        .btn-group>.btn { border-radius: 0.5rem !important; }
+        .btn-group>.btn.active { background-color: var(--accent-color-1); border-color: var(--accent-color-1); }
+        .form-control, .form-select { border-radius: 0.75rem; }
+        .form-control::placeholder { color: var(--muted-text-color); opacity: 0.7; }
+        .form-control:focus, .form-select:focus { background: rgba(0,0,0,0.35); border-color: var(--accent-color-1); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color-1) 25%, transparent); color: var(--text-color); }
+        .form-check-input { border-color: var(--glass-border-color); background-color: rgba(0,0,0,0.3); }
+        .form-check-input:checked { background-color: var(--accent-color-1); border-color: var(--accent-color-1); }
+        .btn { border-radius: 0.75rem; font-weight: 600; padding: 0.75rem 1rem; transition: all 0.2s var(--ease-out); border: none; }
+        .btn:active { transform: translateY(1px) scale(0.97); filter: brightness(0.9); }
+        .btn-primary { background: linear-gradient(135deg, var(--accent-color-1), var(--accent-color-2)); color: white; background-size: 200% 100%; transition: background-position 0.4s ease; }
+        .btn-primary:hover { background-position: 100% 0; }
+        .btn-success { background: var(--success-color); color: white; }
+        .btn-danger { background: var(--danger-color); color: white; }
+        .btn-glass { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: var(--text-color); }
+        .btn-glass:hover { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.4); color: white; }
+        .card .btn-icon { color: var(--muted-text-color); background: transparent; border: none; padding: 0.3rem 0.5rem; font-size: 1.1em; }
+        .card .btn-icon:hover { color: var(--text-color); }
+        .favicon, .category-icon { width: 48px; height: 48px; border-radius: 0.75rem; background: rgba(0, 0, 0, 0.3); display: grid; place-items: center; flex-shrink: 0; border: 1px solid var(--glass-border-color); }
+        .favicon img, .favicon svg { width: 28px; height: 28px; border-radius: 4px; }
+        .category-icon { font-size: 1.5rem; }
+        .favorite-btn.is-favorite { color: #ffd700; }
+        .is-adult-card { border-color: var(--danger-color) !important; box-shadow: 0 0 20px color-mix(in srgb, var(--danger-color) 30%, transparent) !important; }
+        .generic-tag { font-size: 0.7em; font-weight: bold; padding: 3px 7px; border-radius: 5px; text-transform: uppercase; color: white; }
+        .adult-tag { background-color: var(--danger-color); }
+        .vpn-tag { background-color: var(--vpn-color); }
+        .is-vpn-card { border-color: var(--vpn-color) !important; box-shadow: 0 0 20px color-mix(in srgb, var(--vpn-color) 30%, transparent) !important; }
+        .card.is-excluded { opacity: 0.6; }
+        .card.is-excluded:hover { opacity: 1; }
+        .media-card-thumbnail { position: relative; border-radius: 0.8rem; overflow: hidden; aspect-ratio: 16/9; background-color: #000; cursor: pointer; display: grid; place-items:center; }
+        .media-thumbnail-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; position: relative; z-index: 2; }
+        .media-card-thumbnail:hover .media-thumbnail-img { transform: scale(1.05); }
+        .thumbnail-loader { position: absolute; z-index: 4; width: 2rem; height: 2rem; border: 3px solid rgba(255,255,255,0.2); border-top-color: var(--accent-color-1); border-radius: 50%; animation: spin 0.8s linear infinite; display: none;}
+        .is-generating-thumbnail .thumbnail-loader { display: block; }
+        .is-generating-thumbnail .media-thumbnail-img, .is-generating-thumbnail .play-overlay { opacity: 0.3; }
+        .video-preview { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.4s ease; z-index: 1; }
+        .play-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); display: flex; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s ease; z-index: 3; }
+        .media-card-thumbnail:hover .play-overlay { opacity: 1; }
+        .video-card-thumbnail.is-previewing .video-preview { opacity: 1; }
+        .video-card-thumbnail.is-previewing .media-thumbnail-img, .video-card-thumbnail.is-previewing .play-overlay { opacity: 0; }
+        .play-icon { font-size: 3rem; color: rgba(255,255,255,0.8); }
+        .video-modal-dialog { max-width: 90vw; width: 1120px; }
+        .video-modal-dialog .modal-content, .image-modal-dialog .modal-content { background: transparent; border: none; }
+        .video-modal-dialog .modal-body, .image-modal-dialog .modal-body { padding: 0; }
+        .video-player-container { position: relative; width: 100%; padding-top: 56.25%; }
+        .video-player-container iframe, .video-player-container video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; border-radius: 1rem; }
+        .image-modal-dialog { max-width: 90vw; max-height: 90vh; }
+        .image-modal-dialog .modal-body { display: flex; justify-content: center; align-items: center; }
+        .image-modal-dialog img { max-width: 100%; max-height: 90vh; object-fit: contain; border-radius: 1rem; }
+        .custom-modal-backdrop { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1055; }
+        .custom-modal-backdrop.show { display: flex; }
+        #toastContainer { position: fixed; bottom: 1rem; right: 1rem; z-index: 2000; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
+        .toast-notification { padding: 0.8rem 1.2rem; border-radius: 0.75rem; color: #fff; font-weight: 600; box-shadow: 0 4px 20px rgba(0,0,0,0.3); animation: toastIn 0.4s var(--ease-out); }
+        .toast-notification.success { background: linear-gradient(135deg, var(--success-color), color-mix(in srgb, var(--success-color) 80%, black)); }
+        .toast-notification.danger { background: linear-gradient(135deg, var(--danger-color), color-mix(in srgb, var(--danger-color) 80%, black)); }
+        .toast-notification.info { background: linear-gradient(135deg, var(--accent-color-1), var(--accent-color-2)); }
+        .toast-notification.fade-out { animation: toastOut 0.4s var(--ease-out) forwards; }
+        #grid.grid-size-s { --bs-gutter-x: 1rem; --bs-gutter-y: 1rem; }
+        .grid-size-s { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+        .grid-size-m { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+        .grid-size-l { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+        #character-stage-container { position: fixed; bottom: 0; left: 0; max-width: 300px; max-height: 50vh; z-index: 1000; pointer-events: none; transition: opacity 0.4s ease; display: none; }
+        #character-video-player { width: 100%; height: 100%; object-fit: contain; }
+        #wallpaper-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; transition: opacity 0.5s ease; opacity: 0; background-color: #000; }
+        #wallpaper-container.visible { opacity: 1; }
+        #wallpaper-image, #wallpaper-video { width: 100%; height: 100%; /* object-fit is now set dynamically via JS */ }
+        .ui-element { transition: opacity 0.4s ease-out, transform 0.4s ease-out; }
+        body.ui-hidden .ui-element { opacity: 0; pointer-events: none; transform: translateY(20px); }
+        #showUiBtn { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 1900; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; border-radius: 50%; width: 50px; height: 50px; display: grid; place-items: center; padding: 0; font-size: 1.2rem; }
+        body.ui-hidden #showUiBtn { opacity: 1; pointer-events: auto; }
+        #mobile-character-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 2100; display: none; justify-content: center; align-items: center; }
+        #mobile-character-player { width: 100%; height: 100%; object-fit: contain; }
+        #close-mobile-char-btn { position: absolute; top: 1rem; right: 1rem; z-index: 2101; font-size: 1.5rem; color: white; background: rgba(0,0,0,0.4); border-radius: 50%; width: 40px; height: 40px; border: none; }
+        #safeModeIndicator { display: none; font-size: 0.9em; }
+        body.safe-mode-enabled #safeModeIndicator { display: inline-flex; }
+        body.safe-mode-enabled #itemAdultContainer { display: none !important; }
+        #popupPlayerContainer { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 560px; min-width: 320px; max-width: 90vw; aspect-ratio: 16/9; z-index: 1040; display: none; padding: 0; flex-direction: column; }
+        #popupHeader { cursor: move; background: rgba(0,0,0,0.3); padding: 0.5rem 1rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--glass-border-color); border-radius: 1.25rem 1.25rem 0 0; }
+        #popupTitle { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 1rem; }
+        #popupContent { flex-grow: 1; background: #000; border-radius: 0 0 1.25rem 1.25rem; overflow: hidden; }
+        #popupContent iframe, #popupContent video { width: 100%; height: 100%; border: none; }
+        #popupResizeHandle { position: absolute; bottom: 0; right: 0; width: 20px; height: 20px; cursor: se-resize; z-index: 1041; }
+        .popup-header-btn { background: none; border: none; color: var(--muted-text-color); font-size: 1.2rem; }
+        .popup-header-btn:hover { color: var(--text-color); }
+        .notes-indicator { color: var(--accent-color-2); font-size: 0.9em; margin-left: 8px; }
+
+        /* --- Context Menu Styles --- */
+        .context-menu {
+            position: fixed;
+            z-index: 1500;
+            display: none;
+            flex-direction: column;
+            width: 220px;
+            padding: 0.5rem;
+            background: var(--glass-color);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border-color);
+            border-radius: 0.8rem;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            animation: contextMenuIn 0.2s var(--ease-out);
+        }
+        .context-menu-item {
+            display: flex;
+            align-items: center;
+            padding: 0.6rem 0.8rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            color: var(--text-color);
+            background: none;
+            border: none;
+            width: 100%;
+            text-align: left;
+        }
+        .context-menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .context-menu-item i {
+            width: 28px;
+            text-align: center;
+            margin-right: 0.75rem;
+            color: var(--muted-text-color);
+        }
+        .context-menu-item.danger {
+            color: var(--danger-color);
+        }
+        .context-menu-item.danger i {
+            color: var(--danger-color);
+        }
+        .context-menu-divider {
+            height: 1px;
+            background-color: var(--glass-border-color);
+            margin: 0.5rem 0;
+        }
+        @keyframes contextMenuIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .mobile-options-btn {
+            z-index: 5;
+        }
+        
+        /* --- Shortcuts Modal Styles --- */
+        .shortcuts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .shortcut-category h6 {
+            color: var(--accent-color-1);
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--glass-border-color);
+            padding-bottom: 0.5rem;
+        }
+        .shortcut-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+        }
+        .shortcut-item .keys {
+            display: flex;
+            gap: 0.4rem;
+        }
+        .shortcut-item kbd {
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--glass-border-color);
+            border-radius: 5px;
+            padding: 3px 8px;
+            font-family: monospace;
+            font-size: 0.85em;
+            box-shadow: 0 2px 0 rgba(0,0,0,0.3);
+            color: var(--text-color);
+            white-space: nowrap;
+        }
+        .desktop-only { display: inline-flex; }
+
+        /* --- NEW: Floating Scroll Arrows Styles --- */
+        #scroll-arrows {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 1800;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease-out;
+        }
+        #scroll-arrows.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .scroll-arrow-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            font-size: 1rem;
+        }
+
+
+        @media (max-width: 768px) {
+            #character-stage-container, #popupPlayerContainer, #scroll-arrows { display: none !important; }
+            body { padding-top: 1rem; padding-bottom: 1rem; }
+            .container { padding-left: 0.75rem; padding-right: 0.75rem; }
+            .glass-panel { padding: 1rem; }
+            .desktop-only { display: none !important; }
+        }
+    </style>
+</head>
+<body data-theme="liquid-aurora">
+    <div id="wallpaper-container">
+        <img id="wallpaper-image" src="" alt="Background Wallpaper" style="display: none;"/>
+        <video id="wallpaper-video" muted playsinline style="display: none;"></video>
+    </div>
+    
+    <div id="cardContextMenu" class="context-menu"></div>
+    <div id="categoryContextMenu" class="context-menu"></div>
+
+    <div id="toastContainer"></div>
+    <div id="character-stage-container"><video id="character-video-player" muted playsinline></video></div>
+    <div id="mobile-character-overlay">
+        <video id="mobile-character-player" muted playsinline></video>
+        <button id="close-mobile-char-btn" title="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <button id="showUiBtn" class="btn btn-primary"><i class="fa-solid fa-eye"></i></button>
+    
+    <!-- NEW: Floating Scroll Arrows -->
+    <div id="scroll-arrows">
+        <button id="scrollTopBtn" class="btn btn-glass scroll-arrow-btn" title="Scroll to Top"><i class="fa-solid fa-arrow-up"></i></button>
+        <button id="scrollBottomBtn" class="btn btn-glass scroll-arrow-btn" title="Scroll to Bottom"><i class="fa-solid fa-arrow-down"></i></button>
+    </div>
+
+    <div class="container">
+        <header class="d-flex flex-wrap align-items-center justify-content-between py-3 mb-4 ui-element">
+            <h1 class="fs-4 mb-0 fw-bold">Advanced Media Launcher Pro</h1>
+            <div class="d-flex align-items-center gap-2">
+                 <span id="safeModeIndicator" class="btn btn-sm btn-success disabled me-2"><i class="fa-solid fa-shield-halved me-2"></i>Safe Mode</span>
+                 <div class="dropdown"><button class="btn btn-sm btn-glass" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-star me-2"></i>Favorites</button><ul class="dropdown-menu dropdown-menu-end" id="favoritesDropdown"></ul></div>
+                 <button class="btn btn-sm btn-glass" type="button"><i class="fa-solid fa-database me-2"></i>Saved Locally</button>
+            </div>
+        </header>
+
+        <div class="glass-panel mb-4 ui-element">
+            <form id="addForm" class="row g-3 align-items-center">
+                <div class="col-12 col-md-4"><input id="itemName" type="text" class="form-control" placeholder="Name (Optional for single add)" /></div>
+                <div class="col-12 col-md-4"><textarea id="itemUrl" class="form-control" placeholder="Paste one or more URLs here..." rows="1" required></textarea></div>
+                <div class="col-12 col-md-2"><select id="itemGroup" class="form-select"><option value="none">No Group</option></select></div>
+                <div class="col-12 col-md-2 d-flex flex-column gap-2">
+                    <div class="d-flex justify-content-between gap-2">
+                        <div class="form-check form-switch" title="Requires VPN"><input class="form-check-input" type="checkbox" role="switch" id="itemVpn" /><label class="form-check-label" for="itemVpn">VPN</label></div>
+                        <div class="form-check form-switch" id="itemAdultContainer" title="18+ Content"><input class="form-check-input" type="checkbox" role="switch" id="itemAdult" /><label class="form-check-label" for="itemAdult">18+</label></div>
+                        <div class="form-check form-switch" title="Mobile Wallpaper"><input class="form-check-input" type="checkbox" role="switch" id="itemMobileWp" /><label class="form-check-label" for="itemMobileWp">Mob. WP</label></div>
+                    </div>
+                    <div class="btn-group w-100">
+                        <button type="submit" class="btn btn-primary w-50" title="Add Single Item (Enter)"><i class="fa-solid fa-plus"></i></button>
+                        <button type="button" id="bulkAddBtn" class="btn btn-success w-50" title="Add Multiple Items from Text"><i class="fa-solid fa-list-check"></i></button>
+                    </div>
+                </div>
+            </form>
+            <div id="itemsViewControls" style="display: none;">
+                <hr style="border-color: var(--glass-border-color); margin: 1.5rem 0;">
+                <div class="row g-3 align-items-center">
+                    <div class="col-12 col-md"><input id="searchInput" type="text" class="form-control" placeholder="Search by name, URL, or notes..." /></div>
+                    <div class="col-12 col-md-auto">
+                        <select id="sortSelect" class="form-select">
+                            <option value="custom" id="customSortOption">Sort: Custom Order</option>
+                            <option value="dateDesc">Sort: Date (Newest)</option>
+                            <option value="dateAsc">Sort: Date (Oldest)</option>
+                            <option value="nameAsc">Sort: Name (A-Z)</option>
+                            <option value="nameDesc">Sort: Name (Z-A)</option>
+                            <option value="mostUsed">Sort: Most Used</option>
+                            <option value="recentlyUsed">Sort: Recently Used</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button id="backToCategoriesBtn" class="btn btn-glass"><i class="fa-solid fa-arrow-left me-2"></i>Back to Categories</button>
+                    <button id="openAll" class="btn btn-success flex-grow-1"><i class="fa-solid fa-rocket me-2"></i>Open Filtered</button>
+                </div>
+            </div>
+             <div id="mainViewControls">
+                <hr style="border-color: var(--glass-border-color); margin: 1.5rem 0;">
+                <div class="d-flex flex-wrap gap-2 mt-2 justify-content-end">
+                    <button id="surpriseMeBtn" class="btn btn-glass" title="Surprise Me!"><i class="fa-solid fa-dice"></i></button>
+                    <button id="shortcutsBtn" class="btn btn-glass desktop-only" data-bs-toggle="modal" data-bs-target="#shortcutsModal" title="View Keyboard Shortcuts (?)"><i class="fa-solid fa-keyboard"></i></button>
+                    <button id="toggleUiBtn" class="btn btn-glass" title="Toggle UI Visibility"><i class="fa-solid fa-eye-slash"></i></button>
+                    <button id="manageCharactersBtn" class="btn btn-glass" data-bs-toggle="modal" data-bs-target="#charactersModal"><i class="fa-solid fa-person-running me-2"></i>Characters</button>
+                    <button id="manageGroupsBtn" class="btn btn-glass" data-bs-toggle="modal" data-bs-target="#groupsModal"><i class="fa-solid fa-layer-group me-2"></i>Groups</button>
+                    <button id="settingsBtn" class="btn btn-glass" data-bs-toggle="modal" data-bs-target="#settingsModal"><i class="fa-solid fa-gear me-2"></i>Settings</button>
+                    <button id="exportBtn" class="btn btn-glass"><i class="fa-solid fa-file-export me-2"></i>Export</button>
+                    <button id="importBtn" class="btn btn-glass"><i class="fa-solid fa-file-import me-2"></i>Import</button>
+                    <input id="importFile" type="file" accept="application/json" hidden />
+                    <button id="clearAll" class="btn btn-danger ms-md-auto"><i class="fa-solid fa-trash-can me-2"></i>Delete All</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="category-view" class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4 ui-element"></div>
+        <div id="grid-container" style="display: none;" class="ui-element">
+             <h2 id="grid-title" class="mb-4 fs-4 fw-bold"></h2>
+             <div id="grid" class="d-grid gap-4"></div>
+        </div>
+    </div>
+    
+    <div id="popupPlayerContainer" class="glass-panel">
+        <div id="popupHeader">
+            <span id="popupTitle">Video Player</span>
+            <div class="header-buttons">
+                <button id="popupCloseBtn" class="popup-header-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+        <div id="popupContent"></div>
+        <div id="popupResizeHandle"></div>
+    </div>
+
+    <!-- TEMPLATES -->
+    <template id="categoryCardTemplate"><div class="col"><div class="card glass-panel h-100"><div class="card-body d-flex flex-column p-3 text-center"><div class="m-auto"><div class="category-icon mx-auto mb-3"></div><h5 class="card-title mb-1"></h5><p class="card-text small item-count"></p></div><div class="category-actions mt-3"></div></div></div></div></template>
+    
+    <template id="websiteCardTemplate"><div class="col"><div class="card glass-panel h-100" data-id=""><div class="card-body d-flex flex-column p-3"><div class="d-flex align-items-start mb-3"><div class="favicon me-3"></div><div class="flex-grow-1 text-truncate"><h5 class="card-title text-truncate mb-0 fs-6 d-flex align-items-center"><span class="title-text"></span><span class="tags-container ms-2 d-flex gap-2"></span></h5><p class="card-text text-truncate small"></p></div><div class="d-flex ms-2 card-actions"></div></div><div class="flex-grow-1"></div><div class="mt-auto"><div class="d-flex justify-content-between align-items-center"><span class="card-meta-text small date-added"></span><div class="d-flex align-items-center gap-2"><span class="card-meta-text small click-count"></span><span class="card-group-info small d-flex align-items-center"></span></div></div></div></div></div></div></template>
+    
+    <template id="videoCardTemplate"><div class="col"><div class="card glass-panel h-100" data-id=""><div class="card-body d-flex flex-column p-3"><div class="media-card-thumbnail video-card-thumbnail mb-3"><div class="thumbnail-loader"></div><video class="video-preview" muted loop playsinline preload="metadata"></video><img class="media-thumbnail-img" src="" alt="Video thumbnail" loading="lazy"><div class="play-overlay"><i class="fa-solid fa-play play-icon"></i></div></div><div class="flex-grow-1"><h5 class="card-title text-truncate mb-1 fs-6 d-flex align-items-center"><span class="title-text"></span><span class="tags-container ms-2 d-flex gap-2"></span></h5><p class="card-text text-truncate small"></p></div><div class="mt-auto"><div class="d-flex justify-content-between align-items-center"><div class="d-flex align-items-center gap-2"><span class="card-meta-text small date-added"></span><span class="card-meta-text small click-count"></span><span class="card-group-info small d-flex align-items-center"></span></div><div class="d-flex ms-2 card-actions"></div></div></div></div></div></div></template>
+
+    <template id="imageCardTemplate"><div class="col"><div class="card glass-panel h-100" data-id=""><div class="card-body d-flex flex-column p-3"><div class="media-card-thumbnail mb-3"><img class="media-thumbnail-img" src="" alt="Image preview" loading="lazy"><div class="play-overlay"><i class="fa-solid fa-eye play-icon"></i></div></div><div class="flex-grow-1"><h5 class="card-title text-truncate mb-1 fs-6 d-flex align-items-center"><span class="title-text"></span><span class="tags-container ms-2 d-flex gap-2"></span></h5><p class="card-text text-truncate small"></p></div><div class="mt-auto"><div class="d-flex justify-content-between align-items-center"><div class="d-flex align-items-center gap-2"><span class="card-meta-text small date-added"></span><span class="card-meta-text small click-count"></span><span class="card-group-info small d-flex align-items-center"></span></div><div class="d-flex ms-2 card-actions"></div></div></div></div></div></div></template>
+
+    <template id="characterListItemTemplate"><li class="list-group-item d-flex justify-content-between align-items-center bg-transparent border-secondary text-white" data-id=""><span class="d-flex align-items-center gap-2"><span class="character-name"></span><span class="tags-container"></span></span><div class="d-flex gap-2"><button class="btn btn-sm btn-success play-char-btn"><i class="fa-solid fa-play me-2"></i>Play</button><button class="btn btn-sm btn-outline-danger del-char-btn"><i class="fa-solid fa-trash"></i></button></div></li></template>
+
+    <!-- MODALS -->
+    <div class="modal fade" id="videoModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered video-modal-dialog"><div class="modal-content"><div class="modal-body"><div id="youtubePlayerContainer" class="video-player-container"><iframe id="videoPlayerIframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div><div id="directPlayerContainer" class="video-player-container"><video id="directVideoPlayer" src="" controls autoplay style="background-color: #000;"></video></div></div></div></div></div>
+    <div class="modal fade" id="imageModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered image-modal-dialog"><div class="modal-content"><div class="modal-body"><img id="imagePlayer" src="" alt="Full size image view"></div></div></div></div>
+    <div class="modal fade" id="settingsModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content glass-panel"><div class="modal-header border-0"><h5 class="modal-title">Settings</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body">
+        <div class="mb-4"><label class="form-label">Theme</label><div id="themeSelector" class="btn-group w-100"><button type="button" class="btn" data-theme="liquid-aurora">Liquid Aurora</button><button type="button" class="btn" data-theme="amethyst-night">Amethyst Night</button><button type="button" class="btn" data-theme="solaris-flare">Solaris Flare</button></div></div>
+        <div class="mb-4"><label class="form-label">Card Size</label><div id="cardSizeSelector" class="btn-group w-100"><button type="button" class="btn" data-size="s">Small</button><button type="button" class="btn" data-size="m">Medium</button><button type="button" class="btn" data-size="l">Large</button></div></div>
+        <div class="mb-4"><label class="form-label">"Open All" Delay (<span id="openDelayValue">200</span>ms)</label><input type="range" class="form-range" min="0" max="1000" step="50" id="openDelayRange"></div>
+        <div class="mb-4"><label for="faviconServiceSelect" class="form-label">Favicon Service</label><select class="form-select" id="faviconServiceSelect"><option value="google">Google</option><option value="duckduckgo">DuckDuckGo</option></select></div>
+        <hr class="my-4" style="border-color: var(--glass-border-color);">
+        <h6 class="mb-3">Content & Display</h6>
+        <div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" role="switch" id="safeModeCheck"><label class="form-check-label" for="safeModeCheck">Enable Safe Mode (Hide 18+ Content)</label></div>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="muteWallpaperVideoCheck"><label class="form-check-label" for="muteWallpaperVideoCheck">Mute Wallpaper Video</label></div>
+            <button id="removeWallpaperBtn" class="btn btn-sm btn-danger">Remove Wallpaper</button>
+        </div>
+        
+        <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" role="switch" id="wallpaperFitCheck"><label class="form-check-label" for="wallpaperFitCheck">Fit Wallpaper to Screen (Show Full Content)</label></div>
+        <p class="small text-muted ps-3 mb-3">Toggles between filling the screen (cropping) and fitting the entire media (letterboxing).</p>
+
+        <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" role="switch" id="loopImagesCheck"><label class="form-check-label" for="loopImagesCheck">Loop Images as Slideshow</label></div>
+        <div class="mb-3 ps-3" id="imageLoopIntervalContainer" style="display: none;">
+            <label for="imageLoopIntervalInput" class="form-label small">Change every (<span id="imageLoopIntervalValue">15</span>s)</label>
+            <input type="range" class="form-range" min="5" max="300" step="5" id="imageLoopIntervalInput">
+        </div>
+
+        <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" role="switch" id="loopVideosCheck"><label class="form-check-label" for="loopVideosCheck">Loop Videos as Slideshow</label></div>
+        <p class="small text-muted ps-3 mb-3">Note: Videos will loop automatically one after another when each video finishes.</p>
+        
+        <hr class="my-2" style="border-color: var(--glass-border-color);">
+        <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" role="switch" id="loopMobileWpCheck"><label class="form-check-label" for="loopMobileWpCheck">Loop Mobile Wallpapers Slideshow</label></div>
+        <div class="mb-3 ps-3" id="mobileWpLoopIntervalContainer" style="display: none;">
+            <label for="mobileWpLoopIntervalInput" class="form-label small">Change every (<span id="mobileWpLoopIntervalValue">15</span>s)</label>
+            <input type="range" class="form-range" min="5" max="300" step="5" id="mobileWpLoopIntervalInput">
+        </div>
+        
+        <div class="form-check form-switch mb-4"><input class="form-check-input" type="checkbox" role="switch" id="forceLandscapeCheck"><label class="form-check-label" for="forceLandscapeCheck">Force Landscape on Mobile</label></div>
+
+        <hr class="my-4" style="border-color: var(--glass-border-color);">
+        <h6 class="mb-3">Behavior</h6>
+        <div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" role="switch" id="dragDropCheck"><label class="form-check-label" for="dragDropCheck">Enable Drag & Drop Sorting</label></div>
+        <div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" role="switch" id="confirmDeleteCheck"><label class="form-check-label" for="confirmDeleteCheck">Confirm Before Deleting</label></div>
+        <div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" role="switch" id="openAllIncludesVideosCheck"><label class="form-check-label" for="openAllIncludesVideosCheck">Include Videos in "Open All"</label></div>
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="openAllIncludesVpnCheck"><label class="form-check-label" for="openAllIncludesVpnCheck">Include VPN links in "Open All"</label></div>
+    </div><div class="modal-footer border-0"><button type="button" class="btn btn-primary" id="saveSettingsBtn">Save & Close</button></div></div></div></div>
+    <div class="modal fade" id="groupsModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content glass-panel"><div class="modal-header border-0"><h5 class="modal-title">Manage Groups</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="addGroupForm" class="d-flex gap-2 mb-4"><input type="text" id="groupName" class="form-control" placeholder="New group name" required><input type="color" id="groupColor" class="form-control form-control-color" value="#8a4dff" title="Choose group color"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i></button></form><ul id="groupList" class="list-group list-group-flush"></ul></div></div></div></div>
+    <div class="modal fade" id="charactersModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content glass-panel"><div class="modal-header border-0"><h5 class="modal-title">Manage Characters</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body">
+        <form id="addCharacterForm" class="row g-2 mb-3 align-items-end">
+            <div class="col"><label class="form-label small">Name</label><input type="text" id="characterName" class="form-control" required></div>
+            <div class="col-5"><label class="form-label small">Video URL (.webm)</label><input type="url" id="characterUrl" class="form-control" required></div>
+            <div class="col-auto"><label class="form-label small">VPN?</label><div class="form-check form-switch pt-1"><input class="form-check-input" type="checkbox" role="switch" id="characterVpn" /></div></div>
+            <div class="col-auto"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i></button></div>
+        </form>
+        <ul id="characterList" class="list-group list-group-flush"></ul>
+        <p class="small text-muted mt-3 mb-4">Note: On mobile, character videos will play in a full-screen, landscape-oriented player for the best experience.</p>
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="loopAllCharactersCheck"><label class="form-check-label" for="loopAllCharactersCheck">Loop All Characters</label></div>
+            <button id="stopCharacterBtn" class="btn btn-danger">Stop & Hide Player</button>
+        </div>
+    </div></div></div></div>
+    <div class="custom-modal-backdrop" id="customModalBackdrop"><div class="modal-dialog modal-dialog-centered"><div class="modal-content glass-panel" id="customModalPanel"><div class="modal-header border-0"><h5 class="modal-title" id="customModalTitle">Modal Title</h5></div><div class="modal-body" id="customModalBody"><p>Modal body text goes here.</p></div><div class="modal-footer border-0" id="customModalFooter"><button type="button" class="btn btn-glass" id="customModalCancel">Cancel</button><button type="button" class="btn btn-primary" id="customModalConfirm">Confirm</button></div></div></div></div>
+    
+    <!-- Shortcuts Modal -->
+    <div class="modal fade" id="shortcutsModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content glass-panel"><div class="modal-header border-0"><h5 class="modal-title"><i class="fa-solid fa-keyboard me-3"></i>Keyboard Shortcuts</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body" id="shortcutsListContainer"></div></div></div></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- CONSTANTS & CONFIG ---
+        const ADULT_KEYWORDS = ['adult', 'xxx', 'porn', 'sex', 'hentai', 'nsfw'];
+        const GENERIC_VIDEO_THUMBNAIL = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23a39eaf'%3E%3Cpath d='M4 3.75C2.757 3.75 1.75 4.757 1.75 6v12c0 1.243 1.007 2.25 2.25 2.25h16c1.243 0 2.25-1.007 2.25-2.25V6c0-1.243-1.007-2.25-2.25-2.25h-16zm0-1.5h16c2.07 0 3.75 1.68 3.75 3.75v12c0 2.07-1.68 3.75-3.75 3.75h-16C1.68 21.75 0 20.07 0 18V6C0 3.93 1.68 2.25 4 2.25z'/%3E%3Cpath d='M15.5 11.134c.833.481 1.25 1.412.923 2.236s-1.25 1.34-2.083.859l-4-2.309c-.833-.481-1.25-1.412-.923-2.236s1.25-1.34 2.083-.859l4 2.309z'/%3E%3C/svg%3E`;
+        const FALCON_PLACEHOLDER = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="feather feather-link"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.72-1.72"></path></svg>`;
+
+        // --- DOM Elements ---
+        const body = document.body;
+        const categoryView = document.getElementById('category-view');
+        const gridContainer = document.getElementById('grid-container');
+        const grid = document.getElementById('grid');
+        const gridTitle = document.getElementById('grid-title');
+        const itemsViewControls = document.getElementById('itemsViewControls');
+        const mainViewControls = document.getElementById('mainViewControls');
+        const backToCategoriesBtn = document.getElementById('backToCategoriesBtn');
+        const addForm = document.getElementById('addForm');
+        const itemName = document.getElementById('itemName');
+        const itemUrl = document.getElementById('itemUrl');
+        const itemGroup = document.getElementById('itemGroup');
+        const itemVpn = document.getElementById('itemVpn');
+        const itemAdult = document.getElementById('itemAdult');
+        const searchInput = document.getElementById('searchInput');
+        const sortSelect = document.getElementById('sortSelect');
+        const openAllBtn = document.getElementById('openAll');
+        const settingsModal = new bootstrap.Modal(document.getElementById('settingsModal'));
+        const groupsModal = new bootstrap.Modal(document.getElementById('groupsModal'));
+        const videoModal = new bootstrap.Modal(document.getElementById('videoModal'));
+        const imageModal = new bootstrap.Modal(document.getElementById('imageModal'));
+        const shortcutsModal = new bootstrap.Modal(document.getElementById('shortcutsModal'));
+        const youtubePlayerContainer = document.getElementById('youtubePlayerContainer');
+        const videoPlayerIframe = document.getElementById('videoPlayerIframe');
+        const directPlayerContainer = document.getElementById('directPlayerContainer');
+        const directVideoPlayer = document.getElementById('directVideoPlayer');
+        const imagePlayer = document.getElementById('imagePlayer');
+        const themeSelector = document.getElementById('themeSelector');
+        const cardSizeSelector = document.getElementById('cardSizeSelector');
+        const openDelayRange = document.getElementById('openDelayRange');
+        const openDelayValue = document.getElementById('openDelayValue');
+        const faviconServiceSelect = document.getElementById('faviconServiceSelect');
+        const dragDropCheck = document.getElementById('dragDropCheck');
+        const confirmDeleteCheck = document.getElementById('confirmDeleteCheck');
+        const openAllIncludesVideosCheck = document.getElementById('openAllIncludesVideosCheck');
+        const openAllIncludesVpnCheck = document.getElementById('openAllIncludesVpnCheck');
+        const safeModeCheck = document.getElementById('safeModeCheck');
+        const addGroupForm = document.getElementById('addGroupForm');
+        const groupNameInput = document.getElementById('groupName');
+        const groupColorInput = document.getElementById('groupColor');
+        const groupList = document.getElementById('groupList');
+        const importFile = document.getElementById('importFile');
+        const favoritesDropdown = document.getElementById('favoritesDropdown');
+        const customModal = { backdrop: document.getElementById('customModalBackdrop'), title: document.getElementById('customModalTitle'), body: document.getElementById('customModalBody'), confirmBtn: document.getElementById('customModalConfirm'), cancelBtn: document.getElementById('customModalCancel') };
+        const cardContextMenu = document.getElementById('cardContextMenu');
+        const categoryContextMenu = document.getElementById('categoryContextMenu');
+        const charactersModal = new bootstrap.Modal(document.getElementById('charactersModal'));
+        const addCharacterForm = document.getElementById('addCharacterForm');
+        const characterNameInput = document.getElementById('characterName');
+        const characterUrlInput = document.getElementById('characterUrl');
+        const characterVpnInput = document.getElementById('characterVpn');
+        const characterList = document.getElementById('characterList');
+        const loopAllCharactersCheck = document.getElementById('loopAllCharactersCheck');
+        const stopCharacterBtn = document.getElementById('stopCharacterBtn');
+        const characterStageContainer = document.getElementById('character-stage-container');
+        const characterVideoPlayer = document.getElementById('character-video-player');
+        const wallpaperContainer = document.getElementById('wallpaper-container');
+        const wallpaperImage = document.getElementById('wallpaper-image');
+        const wallpaperVideo = document.getElementById('wallpaper-video');
+        const muteWallpaperVideoCheck = document.getElementById('muteWallpaperVideoCheck');
+        const removeWallpaperBtn = document.getElementById('removeWallpaperBtn');
+        const forceLandscapeCheck = document.getElementById('forceLandscapeCheck');
+        const toggleUiBtn = document.getElementById('toggleUiBtn');
+        const showUiBtn = document.getElementById('showUiBtn');
+        const mobileCharacterOverlay = document.getElementById('mobile-character-overlay');
+        const mobileCharacterPlayer = document.getElementById('mobile-character-player');
+        const closeMobileCharBtn = document.getElementById('close-mobile-char-btn');
+        const popupPlayer = { container: document.getElementById('popupPlayerContainer'), header: document.getElementById('popupHeader'), title: document.getElementById('popupTitle'), content: document.getElementById('popupContent'), closeBtn: document.getElementById('popupCloseBtn'), resizeHandle: document.getElementById('popupResizeHandle') };
+        const surpriseMeBtn = document.getElementById('surpriseMeBtn');
+        const loopImagesCheck = document.getElementById('loopImagesCheck');
+        const imageLoopIntervalContainer = document.getElementById('imageLoopIntervalContainer');
+        const imageLoopIntervalInput = document.getElementById('imageLoopIntervalInput');
+        const imageLoopIntervalValue = document.getElementById('imageLoopIntervalValue');
+        const loopVideosCheck = document.getElementById('loopVideosCheck');
+        const wallpaperFitCheck = document.getElementById('wallpaperFitCheck');
+        const itemMobileWp = document.getElementById('itemMobileWp');
+        const loopMobileWpCheck = document.getElementById('loopMobileWpCheck');
+        const mobileWpLoopIntervalContainer = document.getElementById('mobileWpLoopIntervalContainer');
+        const mobileWpLoopIntervalInput = document.getElementById('mobileWpLoopIntervalInput');
+        const mobileWpLoopIntervalValue = document.getElementById('mobileWpLoopIntervalValue');
+        const bulkAddBtn = document.getElementById('bulkAddBtn');
+        const scrollArrowsContainer = document.getElementById('scroll-arrows');
+        const scrollTopBtn = document.getElementById('scrollTopBtn');
+        const scrollBottomBtn = document.getElementById('scrollBottomBtn');
+
+        // --- State, Settings & Globals ---
+        let state = { items: [], groups: [], characters: [] };
+        let settings = {};
+        const defaultSettings = { 
+            theme: 'liquid-aurora', cardSize: 'm', openDelay: 200, faviconService: 'google', 
+            dragAndDropEnabled: true, confirmDeletions: true, openAllIncludesVideos: false, openAllIncludesVpn: true, 
+            wallpaper: null, muteWallpaperVideo: true, forceLandscape: true, safeMode: false,
+            wallpaperFit: 'cover',
+            loopImages: false, imageLoopInterval: 15,
+            loopVideos: false,
+            loopMobileWp: false, mobileWpLoopInterval: 15
+        };
+        let currentView = 'categories';
+        let activeFilter = null;
+        let sortableInstance = null;
+        let db;
+        let currentCharacterIndex = 0;
+        let isLoopAllActive = false;
+        let focusedCardIndex = -1;
+        let imageLoopTimer = null; 
+        let mobileWpLoopTimer = null;
+        let slowScrollInterval = null;
+
+        // --- IndexedDB Database Helper ---
+        const dbPromise = idb.openDB('media-launcher-db', 2, {
+            upgrade(db, oldVersion) {
+                if (oldVersion < 1) {
+                    if (!db.objectStoreNames.contains('items')) db.createObjectStore('items', { keyPath: 'id' });
+                    if (!db.objectStoreNames.contains('groups')) db.createObjectStore('groups', { keyPath: 'id' });
+                    if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings');
+                }
+                if (oldVersion < 2) {
+                     if (!db.objectStoreNames.contains('characters')) db.createObjectStore('characters', { keyPath: 'id' });
+                }
+            },
+        });
+
+        async function saveStateToDB(newState) { const tx = db.transaction(['items', 'groups', 'characters'], 'readwrite'); await Promise.all([ tx.objectStore('items').clear(), tx.objectStore('groups').clear(), tx.objectStore('characters').clear(), ...newState.items.map(item => tx.objectStore('items').put(item)), ...newState.groups.map(group => tx.objectStore('groups').put(group)), ...newState.characters.map(char => tx.objectStore('characters').put(char)) ]); await tx.done; }
+        async function loadStateFromDB() { const [items, groups, characters] = await Promise.all([db.getAll('items'), db.getAll('groups'), db.getAll('characters')]); return { items, groups, characters: characters || [] }; }
+        async function saveSettingsToDB(newSettings) { return db.put('settings', newSettings, 'app-settings'); }
+        async function loadSettingsFromDB() { const saved = await db.get('settings', 'app-settings'); return { ...defaultSettings, ...saved }; }
+
+        // --- UTILITY & HELPER FUNCTIONS ---
+        const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+        const debounce = (func, delay = 250) => { let timeout; return (...args) => { clearTimeout(timeout); timeout = setTimeout(() => { func.apply(this, args); }, delay); }; };
+        const createTagElement = (text, className) => { const tag = document.createElement('span'); tag.className = `generic-tag ${className}`; tag.textContent = text; return tag; };
+        const isMobile = () => 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+        const getAllItems = () => settings.safeMode ? state.items.filter(item => !item.isAdult) : state.items;
+
+        // --- CORE LOGIC ---
+        const getYouTubeVideoId = (url) => { const regex = /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/; return (url.match(regex) || [])[1] || null; };
+        const isDirectVideo = (url) => /\.(mp4|webm|ogv|mov|m3u8)(\?.*)?$/i.test(url);
+        const isImage = (url) => /\.(jpeg|jpg|gif|png|webp|svg)(\?.*)?$/i.test(url);
+        
+        async function createItemObject(data) {
+            let url = (data.url || '').trim();
+            if (url && !/^(https?|ftp):\/\//i.test(url)) url = 'https://' + url;
+            let name = (data.name || '').trim();
+            const isAdult = ADULT_KEYWORDS.some(keyword => url.toLowerCase().includes(keyword)) || data.isAdult;
+            const baseData = { 
+                url, groupId: data.groupId || 'none', isFavorite: data.isFavorite || false, isAdult, 
+                requiresVpn: data.requiresVpn || false, isExcluded: data.isExcluded || false, 
+                notes: data.notes || '', clickCount: data.clickCount || 0, lastOpenedAt: data.lastOpenedAt || null,
+                isMobileWallpaper: data.isMobileWallpaper || false
+            };
+            const defaultName = () => { try { const path = new URL(url).pathname.split('/').pop(); const decoded = decodeURIComponent(path); const finalName = (decoded.substring(0, decoded.lastIndexOf('.')) || "File").replace(/[-_]/g, ' '); return finalName.charAt(0).toUpperCase() + finalName.slice(1); } catch { return "Media File"; } };
+            if (isImage(url)) return { type: 'image', name: name || defaultName(), ...baseData };
+            const videoId = getYouTubeVideoId(url);
+            if (videoId) return { type: 'video', videoType: 'youtube', name: name || "YouTube Video", thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`, videoId, ...baseData };
+            if (isDirectVideo(url)) return { type: 'video', videoType: 'direct', name: name || defaultName(), thumbnail: GENERIC_VIDEO_THUMBNAIL, ...baseData };
+            if (!name && url) { try { const urlObj = new URL(url); const pathParts = urlObj.pathname.split('/').filter(Boolean); if (pathParts.length) { const lastPart = pathParts[pathParts.length - 1]; name = lastPart.replace(/[-_]/g, ' ').split('.')[0]; name = name.charAt(0).toUpperCase() + name.slice(1); } else { name = urlObj.hostname.replace('www.', '').split('.')[0]; name = name.charAt(0).toUpperCase() + name.slice(1); } } catch { name = "Website"; } }
+            return { type: 'website', name, ...baseData };
+        }
+
+        function generateVideoThumbnail(item) { return new Promise((resolve) => { const video = document.createElement('video'); video.style.display = 'none'; video.crossOrigin = 'anonymous'; video.preload = 'metadata'; video.muted = true; video.src = item.url; const onSeeked = () => { try { const canvas = document.createElement('canvas'); canvas.width = video.videoWidth; canvas.height = video.videoHeight; canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height); resolve(canvas.toDataURL('image/jpeg', 0.8)); } catch (error) { resolve(GENERIC_VIDEO_THUMBNAIL); } finally { video.remove(); } }; video.onloadeddata = () => video.currentTime = 1; video.onseeked = onSeeked; video.onerror = () => { video.remove(); resolve(GENERIC_VIDEO_THUMBNAIL); }; document.body.appendChild(video); setTimeout(() => video.onerror(), 10000); }); }
+        
+        // --- SETTINGS & UI ---
+        async function saveSettings() { 
+            Object.assign(settings, { 
+                theme: document.querySelector('#themeSelector .btn.active')?.dataset.theme || 'liquid-aurora', 
+                cardSize: document.querySelector('#cardSizeSelector .btn.active')?.dataset.size || 'm', 
+                openDelay: parseInt(openDelayRange.value, 10), 
+                faviconService: faviconServiceSelect.value, 
+                dragAndDropEnabled: dragDropCheck.checked, 
+                confirmDeletions: confirmDeleteCheck.checked, 
+                openAllIncludesVideos: openAllIncludesVideosCheck.checked, 
+                openAllIncludesVpn: openAllIncludesVpnCheck.checked, 
+                muteWallpaperVideo: muteWallpaperVideoCheck.checked, 
+                forceLandscape: forceLandscapeCheck.checked, 
+                safeMode: safeModeCheck.checked,
+                wallpaperFit: wallpaperFitCheck.checked ? 'contain' : 'cover',
+                loopImages: loopImagesCheck.checked,
+                imageLoopInterval: parseInt(imageLoopIntervalInput.value, 10),
+                loopVideos: loopVideosCheck.checked,
+                loopMobileWp: loopMobileWpCheck.checked,
+                mobileWpLoopInterval: parseInt(mobileWpLoopIntervalInput.value, 10),
+            }); 
+            await saveSettingsToDB(settings); 
+            settingsModal.hide(); 
+            showToast('Settings saved successfully', 'success'); 
+            applySettingsDisplay(); 
+            renderApp(); 
+        }
+
+        function applySettingsDisplay() { 
+            body.dataset.theme = settings.theme; 
+            openDelayRange.value = settings.openDelay; 
+            openDelayValue.textContent = settings.openDelay; 
+            faviconServiceSelect.value = settings.faviconService; 
+            dragDropCheck.checked = settings.dragAndDropEnabled; 
+            confirmDeleteCheck.checked = settings.confirmDeletions; 
+            openAllIncludesVideosCheck.checked = settings.openAllIncludesVideos; 
+            openAllIncludesVpnCheck.checked = settings.openAllIncludesVpn; 
+            muteWallpaperVideoCheck.checked = settings.muteWallpaperVideo; 
+            forceLandscapeCheck.checked = settings.forceLandscape; 
+            safeModeCheck.checked = settings.safeMode; 
+            
+            wallpaperFitCheck.checked = settings.wallpaperFit === 'contain';
+            wallpaperImage.style.objectFit = settings.wallpaperFit;
+            wallpaperVideo.style.objectFit = settings.wallpaperFit;
+
+            loopImagesCheck.checked = settings.loopImages;
+            imageLoopIntervalInput.value = settings.imageLoopInterval;
+            imageLoopIntervalValue.textContent = settings.imageLoopInterval;
+            imageLoopIntervalContainer.style.display = settings.loopImages ? 'block' : 'none';
+            loopVideosCheck.checked = settings.loopVideos;
+            loopMobileWpCheck.checked = settings.loopMobileWp;
+            mobileWpLoopIntervalInput.value = settings.mobileWpLoopInterval;
+            mobileWpLoopIntervalValue.textContent = settings.mobileWpLoopInterval;
+            mobileWpLoopIntervalContainer.style.display = settings.loopMobileWp ? 'block' : 'none';
+
+            body.classList.toggle('safe-mode-enabled', settings.safeMode); 
+            themeSelector.querySelectorAll('button').forEach(btn => btn.classList.toggle('active', btn.dataset.theme === settings.theme)); 
+            cardSizeSelector.querySelectorAll('button').forEach(btn => btn.classList.toggle('active', btn.dataset.size === settings.cardSize)); 
+            applyGridSize(); 
+            initializeSortable(); 
+            document.getElementById('customSortOption').style.display = settings.dragAndDropEnabled ? 'block' : 'none'; 
+            if (!settings.dragAndDropEnabled && sortSelect.value === 'custom') { sortSelect.value = 'dateDesc'; } 
+            
+            manageWallpaperLoops();
+            if(!settings.loopImages && !settings.loopVideos && !settings.loopMobileWp) {
+                applyWallpaper();
+            }
+        }
+        
+        async function setWallpaper(url, type) { 
+            settings.wallpaper = { url, type }; 
+            if (settings.loopImages || settings.loopVideos || settings.loopMobileWp) {
+                settings.loopImages = false;
+                settings.loopVideos = false;
+                settings.loopMobileWp = false;
+                applySettingsDisplay(); 
+                stopAllWallpaperLoops();
+            }
+            await saveSettingsToDB(settings); 
+            applyWallpaper(); 
+            showToast('Wallpaper set!', 'success'); 
+        }
+        
+        async function removeWallpaper() { 
+            settings.wallpaper = null; 
+            if (settings.loopImages || settings.loopVideos || settings.loopMobileWp) {
+                settings.loopImages = false;
+                settings.loopVideos = false;
+                settings.loopMobileWp = false;
+                applySettingsDisplay();
+                stopAllWallpaperLoops();
+            }
+            await saveSettingsToDB(settings); 
+            applyWallpaper(); 
+            showToast('Wallpaper removed.', 'info'); 
+        }
+
+        function applyWallpaper() { 
+            const wp = settings.wallpaper; 
+            if (!wp || !wp.url) { 
+                wallpaperContainer.classList.remove('visible');
+                wallpaperVideo.src = '';
+                wallpaperImage.src = '';
+                return; 
+            } 
+            wallpaperImage.style.display = 'none'; 
+            wallpaperVideo.style.display = 'none'; 
+            if (wp.type === 'image') { 
+                wallpaperImage.src = wp.url; 
+                wallpaperImage.style.display = 'block'; 
+            } else if (wp.type === 'video') { 
+                wallpaperVideo.src = wp.url; 
+                wallpaperVideo.muted = settings.muteWallpaperVideo; 
+                wallpaperVideo.style.display = 'block'; 
+                wallpaperVideo.play().catch(e => console.error("Wallpaper video autoplay failed:", e)); 
+            } 
+            wallpaperContainer.classList.add('visible'); 
+        }
+
+        function applyGridSize() { grid.className = `d-grid gap-4 grid-size-${settings.cardSize}`; }
+        function getFaviconUrl(u) { try { const { hostname } = new URL(u); if (settings.faviconService === 'duckduckgo') return `https://icons.duckduckgo.com/ip3/${hostname}.ico`; return `https://www.google.com/s2/favicons?domain=${hostname}&sz=64`; } catch (e) { return ''; } }
+
+        // --- RENDERING ---
+        function renderApp() { focusedCardIndex = -1; if (currentView === 'categories') { categoryView.style.display = 'flex'; gridContainer.style.display = 'none'; itemsViewControls.style.display = 'none'; mainViewControls.style.display = 'block'; renderCategories(); } else { categoryView.style.display = 'none'; gridContainer.style.display = 'block'; itemsViewControls.style.display = 'block'; mainViewControls.style.display = 'none'; renderCards(); } renderGroupManagement(); renderGroupDropdown(); renderFavoritesDropdown(); renderCharacterList(); }
+        
+        function renderCategories() { 
+            categoryView.innerHTML = ''; 
+            const currentItems = getAllItems(); 
+            let staticCategories = [ 
+                { id: 'websites', name: 'Websites', icon: 'fa-globe', filter: item => item.type === 'website' && !item.isMobileWallpaper }, 
+                { id: 'videos', name: 'Videos', icon: 'fa-clapperboard', filter: item => item.type === 'video' && !item.isMobileWallpaper }, 
+                { id: 'images', name: 'Images', icon: 'fa-image', filter: item => item.type === 'image' && !item.isMobileWallpaper }, 
+                { id: 'vpn', name: 'VPN Required', icon: 'fa-shield-halved', filter: item => item.requiresVpn }, 
+            ]; 
+            if (isMobile()) {
+                staticCategories.unshift({ id: 'mobileWallpapers', name: 'Mobile Wallpapers', icon: 'fa-mobile-screen-button', filter: item => item.isMobileWallpaper });
+            }
+
+            const allCategories = [...staticCategories, ...state.groups.map(g => ({...g, isGroup: true, icon:'fa-layer-group', filter: item => item.groupId === g.id}))]; 
+            allCategories.forEach(cat => { 
+                const tpl = document.getElementById('categoryCardTemplate').content.cloneNode(true); 
+                const cardEl = tpl.querySelector('.card');
+                const count = currentItems.filter(cat.filter).length; 
+                tpl.querySelector('.card-title').textContent = cat.name; 
+                tpl.querySelector('.item-count').textContent = `${count} item${count !== 1 ? 's' : ''}`; 
+                const iconEl = tpl.querySelector('.category-icon'); 
+                iconEl.innerHTML = `<i class="fa-solid ${cat.icon}"></i>`; 
+
+                if(cat.color) {
+                    iconEl.style.color = cat.color; 
+                    cardEl.style.borderLeft = `4px solid ${cat.color}`;
+                }
+                
+                const actionsContainer = tpl.querySelector('.category-actions');
+                const shouldShowSlideshowButton = (cat.id === 'images' || cat.id === 'videos' || (cat.id === 'mobileWallpapers' && isMobile())) && count > 0;
+
+                if (shouldShowSlideshowButton) {
+                    const slideshowBtn = document.createElement('button');
+                    slideshowBtn.className = 'btn btn-sm btn-glass';
+                    slideshowBtn.innerHTML = `<i class="fa-solid fa-person-running me-2"></i>Start Slideshow`;
+                    slideshowBtn.onclick = async (e) => {
+                        e.stopPropagation();
+                        settings.loopImages = false; settings.loopVideos = false; settings.loopMobileWp = false;
+                        if (cat.id === 'images') settings.loopImages = true;
+                        else if (cat.id === 'videos') settings.loopVideos = true;
+                        else if (cat.id === 'mobileWallpapers') settings.loopMobileWp = true;
+                        
+                        await saveSettingsToDB(settings);
+                        applySettingsDisplay();
+                        showToast(`${cat.name} slideshow started!`, 'success');
+                    };
+                    actionsContainer.appendChild(slideshowBtn);
+                }
+
+                cardEl.addEventListener('click', () => { 
+                    currentView = 'items'; 
+                    activeFilter = cat.id; 
+                    gridTitle.textContent = cat.name; 
+                    renderApp(); 
+                }); 
+                
+                if(cat.isGroup){
+                     cardEl.addEventListener('contextmenu', (e) => {
+                        e.preventDefault();
+                        showCategoryContextMenu(cat, e);
+                    });
+                }
+
+                categoryView.appendChild(tpl); 
+            }); 
+        }
+        
+        function renderCards() {
+            focusedCardIndex = -1;
+            grid.innerHTML = '';
+            const items = getVisibleItems();
+            if (!items.length) {
+                grid.innerHTML = `<div class="col-12"><div class="glass-panel text-center p-5"><p class="mb-0 h5" style="color: var(--muted-text-color);">This category is empty.</p></div></div>`;
+                return;
+            }
+            items.forEach(item => {
+                const templateId = `${item.type}CardTemplate`;
+                const tpl = document.getElementById(templateId).content.cloneNode(true);
+                const cardEl = tpl.querySelector('.card');
+                
+                cardEl.dataset.id = item.id;
+                if (settings.dragAndDropEnabled) cardEl.classList.add('draggable');
+                if (item.isExcluded) cardEl.classList.add('is-excluded');
+
+                const titleTextEl = tpl.querySelector('.title-text');
+                titleTextEl.textContent = item.name || '(unnamed)';
+                if (item.notes) {
+                    const notesIcon = document.createElement('i');
+                    notesIcon.className = 'fa-solid fa-note-sticky notes-indicator';
+                    titleTextEl.appendChild(notesIcon);
+                }
+                
+                tpl.querySelector('.card-text').textContent = item.url;
+                tpl.querySelector('.date-added').textContent = new Date(item.createdAt).toLocaleDateString();
+                tpl.querySelector('.click-count').innerHTML = `<i class="fa-solid fa-eye me-1"></i> ${item.clickCount || 0}`;
+
+                if (item.type === 'video') {
+                    const thumbnailContainer = tpl.querySelector('.media-card-thumbnail');
+                    thumbnailContainer.addEventListener('click', () => handleMediaOpen(item, () => openVideoPlayer(item)));
+                    tpl.querySelector('.media-thumbnail-img').src = item.thumbnail;
+                    if (item.videoType === 'direct') {
+                        const previewVideo = tpl.querySelector('.video-preview');
+                        previewVideo.src = item.url;
+                        thumbnailContainer.addEventListener('mouseenter', () => { thumbnailContainer.classList.add('is-previewing'); previewVideo.play().catch(()=>{}); });
+                        thumbnailContainer.addEventListener('mouseleave', () => { thumbnailContainer.classList.remove('is-previewing'); previewVideo.pause(); previewVideo.currentTime = 0; });
+                    }
+                } else if (item.type === 'image') {
+                    tpl.querySelector('.media-thumbnail-img').src = item.url;
+                    tpl.querySelector('.media-card-thumbnail').addEventListener('click', () => handleMediaOpen(item, () => openImagePlayer(item)));
+                } else { // Website
+                    cardEl.addEventListener('click', () => handleMediaOpen(item, () => openUrl(item.url)));
+                    const fav = tpl.querySelector('.favicon');
+                    const img = document.createElement('img');
+                    img.src = getFaviconUrl(item.url);
+                    img.alt = 'favicon';
+                    img.onerror = () => { fav.innerHTML = FALCON_PLACEHOLDER; };
+                    fav.appendChild(img);
+                }
+                
+                const tagsContainer = tpl.querySelector('.tags-container');
+                if (item.isAdult) { cardEl.classList.add('is-adult-card'); tagsContainer.appendChild(createTagElement('18+', 'adult-tag')); }
+                if (item.requiresVpn) { cardEl.classList.add('is-vpn-card'); tagsContainer.appendChild(createTagElement('VPN', 'vpn-tag')); }
+                
+                const group = state.groups.find(g => g.id === item.groupId);
+                if (group) {
+                    const groupInfo = tpl.querySelector('.card-group-info');
+                    groupInfo.textContent = group.name;
+                    groupInfo.style.color = group.color;
+                }
+
+                const actionsContainer = tpl.querySelector('.card-actions');
+                const favoriteBtn = document.createElement('button');
+                favoriteBtn.className = `btn btn-icon favorite-btn ${item.isFavorite ? 'is-favorite' : ''}`;
+                favoriteBtn.title = "Toggle Favorite";
+                favoriteBtn.innerHTML = `<i class="${item.isFavorite ? 'fa-solid' : 'fa-regular'} fa-star"></i>`;
+                favoriteBtn.onclick = (e) => { e.stopPropagation(); hideAllContextMenus(); toggleFavorite(item.id); };
+                actionsContainer.appendChild(favoriteBtn);
+                
+                if (isMobile()) {
+                    const mobileOptionsBtn = document.createElement('button');
+                    mobileOptionsBtn.className = 'btn btn-icon mobile-options-btn';
+                    mobileOptionsBtn.innerHTML = '<i class="fa-solid fa-ellipsis-v"></i>';
+                    mobileOptionsBtn.onclick = (e) => { e.stopPropagation(); showCardContextMenu(item, e); };
+                    actionsContainer.appendChild(mobileOptionsBtn);
+                } else {
+                    cardEl.addEventListener('contextmenu', (e) => { e.preventDefault(); showCardContextMenu(item, e); });
+                }
+                
+                grid.appendChild(tpl.firstElementChild);
+            });
+        }
+
+        function renderGroupManagement() { groupList.innerHTML = ''; state.groups.forEach(group => { const li = document.createElement('li'); li.className = 'list-group-item d-flex justify-content-between align-items-center bg-transparent border-secondary text-white'; li.innerHTML = `<div class="d-flex align-items-center"><span class="group-dot me-3" style="background-color: ${group.color}; width:10px; height:10px; border-radius:50%; display:inline-block;"></span>${group.name}</div><button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>`; li.querySelector('button').onclick = () => deleteGroup(group.id); groupList.appendChild(li); }); }
+        function renderGroupDropdown() { itemGroup.innerHTML = '<option value="none">No Group</option>'; state.groups.forEach(group => { const option = document.createElement('option'); option.value = group.id; option.textContent = group.name; itemGroup.appendChild(option); }); }
+        function renderFavoritesDropdown() { const favItems = getAllItems().filter(c => c.isFavorite); favoritesDropdown.innerHTML = ''; if (favItems.length === 0) { favoritesDropdown.innerHTML = '<li><span class="dropdown-item-text">No favorites yet.</span></li>'; return; } favItems.forEach(item => { const li = document.createElement('li'); const a = document.createElement('a'); a.className = 'dropdown-item d-flex align-items-center'; a.href = "#"; a.onclick = (e) => { e.preventDefault(); handleMediaOpen(item, () => openUrl(item.url))}; let iconHtml = ''; if (item.type === 'video') iconHtml = `<i class="fa-solid fa-clapperboard me-2" style="width:16px;"></i>`; else if (item.type === 'image') iconHtml = `<i class="fa-solid fa-image me-2" style="width:16px;"></i>`; else { const img = document.createElement('img'); img.src = getFaviconUrl(item.url); img.className = 'me-2'; img.width = 16; img.height = 16; img.style.objectFit = 'contain'; img.onerror = () => { img.outerHTML = `<i class="fa-solid fa-link me-2" style="width:16px;"></i>`; }; iconHtml = img.outerHTML; } a.innerHTML = iconHtml; a.append(item.name); li.appendChild(a); favoritesDropdown.appendChild(li); }); }
+        
+        function getVisibleItems() {
+            let items = getAllItems();
+            if (activeFilter === 'mobileWallpapers') items = items.filter(item => item.isMobileWallpaper);
+            else if (activeFilter === 'websites') items = items.filter(item => item.type === 'website' && !item.isMobileWallpaper);
+            else if (activeFilter === 'images') items = items.filter(item => item.type === 'image' && !item.isMobileWallpaper);
+            else if (activeFilter === 'videos') items = items.filter(item => item.type === 'video' && !item.isMobileWallpaper);
+            else if (activeFilter === 'vpn') items = items.filter(item => item.requiresVpn);
+            else if (activeFilter) items = items.filter(item => item.groupId === activeFilter);
+            const searchTerm = searchInput.value.toLowerCase();
+            if (searchTerm) { items = items.filter(item => (item.name?.toLowerCase().includes(searchTerm)) || (item.url?.toLowerCase().includes(searchTerm)) || (item.notes?.toLowerCase().includes(searchTerm))); }
+            const sortValue = sortSelect.value;
+            if (sortValue !== 'custom' || !settings.dragAndDropEnabled) { items.sort((a, b) => { switch(sortValue) { case 'nameAsc': return (a.name || '').localeCompare(b.name || ''); case 'nameDesc': return (b.name || '').localeCompare(a.name || ''); case 'dateAsc': return a.createdAt - b.createdAt; case 'mostUsed': return (b.clickCount || 0) - (a.clickCount || 0); case 'recentlyUsed': return (b.lastOpenedAt || 0) - (a.lastOpenedAt || 0); case 'dateDesc': default: return b.createdAt - a.createdAt; } }); }
+            return items;
+        }
+        
+        function renderCharacterList() { characterList.innerHTML = ''; if (!state.characters.length) { characterList.innerHTML = '<li class="list-group-item bg-transparent border-secondary text-white text-center">No characters added yet.</li>'; return; } state.characters.forEach(char => { const tpl = document.getElementById('characterListItemTemplate').content.cloneNode(true); tpl.querySelector('li').dataset.id = char.id; tpl.querySelector('.character-name').textContent = char.name; const tagsContainer = tpl.querySelector('.tags-container'); if (char.requiresVpn) tagsContainer.appendChild(createTagElement('VPN', 'vpn-tag')); tpl.querySelector('.play-char-btn').onclick = () => { playCharacter(char.url); loopAllCharactersCheck.checked = false; isLoopAllActive = false; }; tpl.querySelector('.del-char-btn').onclick = () => deleteCharacter(char.id); characterList.appendChild(tpl); }); }
+
+        // --- ACTIONS & DATA HANDLING ---
+        async function addItem(name, url, groupId, requiresVpn, isAdult, isMobileWp) { const newItemData = await createItemObject({ name, url, groupId, requiresVpn, isAdult, isMobileWallpaper: isMobileWp }); if (!newItemData.url) { return; } const itemWithId = { ...newItemData, id: uid(), createdAt: Date.now() }; state.items.unshift(itemWithId); if (newItemData.type === 'video' && newItemData.videoType === 'direct') { generateVideoThumbnail(newItemData).then(thumbnailUrl => { const itemIndex = state.items.findIndex(i => i.id === itemWithId.id); if (itemIndex > -1) { state.items[itemIndex].thumbnail = thumbnailUrl; saveStateToDB(state); if (currentView === 'items') renderApp(); } }); } await saveStateToDB(state); renderApp(); manageWallpaperLoops();}
+        async function deleteItem(id) { const doDelete = async () => { state.items = state.items.filter(x => x.id !== id); await saveStateToDB(state); renderApp(); manageWallpaperLoops(); showToast('Item deleted.', 'info'); }; if(settings.confirmDeletions) { const confirmed = await showCustomModal({ title: 'Confirm Deletion', body: 'Are you sure you want to delete this item? This cannot be undone.', confirmText: 'Delete', confirmClass: 'danger' }); if (confirmed) await doDelete(); } else { await doDelete(); } }
+        async function toggleFavorite(id) { const item = state.items.find(c => c.id === id); if (item) { item.isFavorite = !item.isFavorite; await saveStateToDB(state); renderApp(); } }
+        async function toggleExcluded(id) { const item = state.items.find(c => c.id === id); if (item) { item.isExcluded = !item.isExcluded; await saveStateToDB(state); renderApp(); } }
+        async function addGroup(name, color) { if (!name.trim()) return; state.groups.push({ id: uid(), name: name.trim(), color }); await saveStateToDB(state); renderApp(); addGroupForm.reset(); showToast('Group added!', 'success'); }
+        async function deleteGroup(id) { const confirmed = await showCustomModal({ title: 'Delete Group', body: 'Delete this group? Items within it will become ungrouped.', confirmText: 'Delete', confirmClass: 'danger' }); if (confirmed) { state.items.forEach(item => { if (item.groupId === id) item.groupId = 'none'; }); state.groups = state.groups.filter(g => g.id !== id); if (activeFilter === id) { currentView = 'categories'; activeFilter = null; } await saveStateToDB(state); renderApp(); showToast('Group deleted.', 'info'); } }
+        async function addCharacter(name, url, requiresVpn) { if (!name.trim() || !url.trim()) return; if (!url.toLowerCase().endsWith('.webm')) { showCustomModal({title: 'Invalid Format', body: 'Only transparent .webm video files are supported for characters.', type: 'alert'}); return; } const newChar = { id: uid(), name, url, requiresVpn }; state.characters.push(newChar); await saveStateToDB(state); renderCharacterList(); addCharacterForm.reset(); showToast('Character added!', 'success'); }
+        async function deleteCharacter(id) { state.characters = state.characters.filter(c => c.id !== id); await saveStateToDB(state); renderCharacterList(); showToast('Character removed.', 'info'); }
+        async function trackItemUsage(itemId) { const item = state.items.find(i => i.id === itemId); if (item) { item.clickCount = (item.clickCount || 0) + 1; item.lastOpenedAt = Date.now(); await saveStateToDB(state); if(currentView === 'items') renderCards(); } }
+        function openUrl(url) { window.open(url, '_blank', 'noopener,noreferrer'); }
+        function copyToClipboard(text, message) { navigator.clipboard.writeText(text).then(() => showToast(message, 'success')).catch(() => showToast('Failed to copy!', 'danger')); }
+        async function downloadItem(item) { try { trackItemUsage(item.id); const response = await fetch(item.url); if (!response.ok) throw new Error('Network error.'); const blob = await response.blob(); const url = window.URL.createObjectURL(blob); const a = document.createElement('a'); a.style.display = 'none'; a.href = url; const filename = item.name || item.url.split('/').pop().split('?')[0] || 'download'; a.download = filename; document.body.appendChild(a); a.click(); window.URL.revokeObjectURL(url); a.remove(); } catch (err) { openUrl(item.url); showCustomModal({ title: 'Download Failed', body: 'Could not download the file directly. The item will open in a new tab for you to save manually.', type: 'alert' }); } }
+        async function handleMediaOpen(item, openAction) { trackItemUsage(item.id); if (item.isAdult && !settings.safeMode) { const confirmed = await showCustomModal({ title: 'Confirm Age', body: 'This content is marked as 18+. Proceed?', confirmText: 'Yes, Continue', confirmClass: 'danger' }); if (confirmed) openAction(); } else { openAction(); } }
+        function openVideoPlayer(item) { closePopupPlayer(); if (item.videoType === 'youtube') { directPlayerContainer.style.display = 'none'; youtubePlayerContainer.style.display = 'block'; videoPlayerIframe.src = `https://www.youtube.com/embed/${item.videoId}?autoplay=1&rel=0`; } else if (item.videoType === 'direct') { youtubePlayerContainer.style.display = 'none'; directPlayerContainer.style.display = 'block'; directVideoPlayer.src = item.url; directVideoPlayer.play().catch(()=>{}); } videoModal.show(); }
+        function openImagePlayer(item) { imagePlayer.src = item.url; imageModal.show(); }
+        async function showNotesModal(itemId) { const item = state.items.find(i => i.id === itemId); if (!item) return; const bodyHtml = `<p class="small text-muted mb-2">Add personal notes or a description for this item. This is also searchable.</p><textarea id="notesTextarea" class="form-control" rows="6" style="background: rgba(0,0,0,0.4); color: var(--text-color); border-color: var(--glass-border-color);">${item.notes || ''}</textarea>`; const result = await showCustomModal({ title: `Notes for ${item.name}`, body: bodyHtml, confirmText: 'Save Notes', cancelText: 'Cancel' }); if (result && result.confirmed) { item.notes = result.value; await saveStateToDB(state); showToast('Notes saved!', 'success'); renderApp(); } }
+        function openPopupPlayer(item) { trackItemUsage(item.id); videoModal.hide(); popupPlayer.title.textContent = item.name; let playerHtml = ''; if (item.videoType === 'youtube') { playerHtml = `<iframe src="https://www.youtube.com/embed/${item.videoId}?autoplay=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`; } else if (item.videoType === 'direct') { playerHtml = `<video src="${item.url}" controls autoplay></video>`; } popupPlayer.content.innerHTML = playerHtml; popupPlayer.container.style.display = 'flex'; }
+        function closePopupPlayer() { popupPlayer.container.style.display = 'none'; popupPlayer.content.innerHTML = ''; }
+        async function enterMobileFullscreen() { try { if (settings.forceLandscape && document.documentElement.requestFullscreen) { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } } catch (err) { console.error("Could not enter fullscreen or lock orientation:", err); } }
+        async function exitMobileFullscreen() { try { if (document.fullscreenElement) await document.exitFullscreen(); screen.orientation.unlock(); } catch (err) { console.error("Could not exit fullscreen or unlock orientation:", err); } }
+        function playCharacter(url, isLooped = true) { loopAllCharactersCheck.checked = false; isLoopAllActive = false; if (isMobile()) { mobileCharacterOverlay.style.display = 'flex'; mobileCharacterPlayer.src = url; mobileCharacterPlayer.loop = isLooped; mobileCharacterPlayer.play().catch(e => console.error("Mobile player failed:", e)); enterMobileFullscreen(); } else { characterStageContainer.style.display = 'block'; characterVideoPlayer.src = url; characterVideoPlayer.loop = isLooped; characterVideoPlayer.play().catch(e => console.error("Desktop player failed:", e)); } }
+        function stopCharacterPlayback() { characterStageContainer.style.display = 'none'; characterVideoPlayer.pause(); characterVideoPlayer.src = ''; mobileCharacterOverlay.style.display = 'none'; mobileCharacterPlayer.pause(); mobileCharacterPlayer.src = ''; loopAllCharactersCheck.checked = false; isLoopAllActive = false; exitMobileFullscreen(); }
+        function playNextCharacterInLoop() { if (!isLoopAllActive || state.characters.length === 0) { stopCharacterPlayback(); return; } currentCharacterIndex++; if (currentCharacterIndex >= state.characters.length) currentCharacterIndex = 0; playCharacter(state.characters[currentCharacterIndex].url, false); }
+        
+        function surpriseMe() {
+            const mediaItems = getAllItems().filter(item => item.type === 'video' || item.type === 'image');
+            if (mediaItems.length === 0) {
+                showToast('No videos or images available for a surprise!', 'info');
+                return;
+            }
+            const randomItem = mediaItems[Math.floor(Math.random() * mediaItems.length)];
+            
+            handleMediaOpen(randomItem, () => {
+                if (randomItem.type === 'video') {
+                    openVideoPlayer(randomItem);
+                } else if (randomItem.type === 'image') {
+                    openImagePlayer(randomItem);
+                }
+            });
+        }
+
+        function changeToRandomImageWallpaper() { const imageItems = getAllItems().filter(item => item.type === 'image' && !item.isMobileWallpaper); if (imageItems.length === 0) { stopAllWallpaperLoops(); return; } const randomItem = imageItems[Math.floor(Math.random() * imageItems.length)]; settings.wallpaper = { url: randomItem.url, type: 'image' }; applyWallpaper(); }
+        function changeToRandomVideoWallpaper() { const videoItems = getAllItems().filter(item => item.type === 'video' && item.videoType === 'direct' && !item.isMobileWallpaper); if (videoItems.length === 0) { stopAllWallpaperLoops(); return; } const randomItem = videoItems[Math.floor(Math.random() * videoItems.length)]; settings.wallpaper = { url: randomItem.url, type: 'video' }; applyWallpaper(); }
+        function changeToRandomMobileWallpaper() { const mobileWpItems = getAllItems().filter(item => item.isMobileWallpaper && (item.type === 'image' || item.type === 'video')); if (mobileWpItems.length === 0) { stopAllWallpaperLoops(); return; } const randomItem = mobileWpItems[Math.floor(Math.random() * mobileWpItems.length)]; settings.wallpaper = { url: randomItem.url, type: randomItem.type }; applyWallpaper(); }
+        function startImageLoop() { stopAllWallpaperLoops(); const imageItems = getAllItems().filter(item => item.type === 'image' && !item.isMobileWallpaper); if (imageItems.length > 0) { changeToRandomImageWallpaper(); imageLoopTimer = setInterval(changeToRandomImageWallpaper, settings.imageLoopInterval * 1000); } else { showToast('No standard images available for slideshow.', 'info'); } }
+        function startVideoLoop() { stopAllWallpaperLoops(); const videoItems = getAllItems().filter(item => item.type === 'video' && item.videoType === 'direct' && !item.isMobileWallpaper); if (videoItems.length > 0) { changeToRandomVideoWallpaper(); } else { showToast('No standard direct videos available for slideshow.', 'info'); } }
+        function startMobileWpLoop() { stopAllWallpaperLoops(); const mobileWpItems = getAllItems().filter(item => item.isMobileWallpaper); if (mobileWpItems.length > 0) { changeToRandomMobileWallpaper(); mobileWpLoopTimer = setInterval(changeToRandomMobileWallpaper, settings.mobileWpLoopInterval * 1000); } else { showToast('No mobile wallpapers available for slideshow.', 'info'); } }
+        function stopAllWallpaperLoops() { if (imageLoopTimer) { clearInterval(imageLoopTimer); imageLoopTimer = null; } if (mobileWpLoopTimer) { clearInterval(mobileWpLoopTimer); mobileWpLoopTimer = null; } wallpaperVideo.onended = null; }
+        function manageWallpaperLoops() { stopAllWallpaperLoops(); if (settings.loopMobileWp) { startMobileWpLoop(); } else if (settings.loopImages) { startImageLoop(); } else if (settings.loopVideos) { wallpaperVideo.onended = () => changeToRandomVideoWallpaper(); startVideoLoop(); } }
+
+        async function handleBulkAdd() {
+            const text = itemUrl.value;
+            const urlRegex = /(https?:\/\/[^\s]+)/g;
+            const urls = text.match(urlRegex);
+
+            if (!urls || urls.length === 0) {
+                showCustomModal({ title: 'No Links Found', body: 'Could not find any valid URLs in the text box.', type: 'alert' });
+                return;
+            }
+
+            const confirmed = await showCustomModal({
+                title: 'Confirm Bulk Add',
+                body: `Found <strong>${urls.length}</strong> links. Apply the current form settings (Group, VPN, 18+, Mobile WP) to all of them?`,
+                confirmText: `Add ${urls.length} Items`
+            });
+
+            if (confirmed) {
+                const groupId = itemGroup.value;
+                const requiresVpn = itemVpn.checked;
+                const isAdult = itemAdult.checked;
+                const isMobileWp = itemMobileWp.checked;
+                showToast(`Processing ${urls.length} items...`, 'info', 5000);
+                
+                let addedCount = 0;
+                for (const url of urls) {
+                   await addItem('', url, groupId, requiresVpn, isAdult, isMobileWp);
+                   addedCount++;
+                }
+                
+                showToast(`Successfully added ${addedCount} items!`, 'success');
+                addForm.reset();
+                itemUrl.value = '';
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        addForm.addEventListener('submit', (e) => { e.preventDefault(); const urls = itemUrl.value.trim().split('\n').filter(Boolean); if(urls.length > 1) { handleBulkAdd(); } else { addItem(itemName.value, urls[0], itemGroup.value, itemVpn.checked, itemAdult.checked, itemMobileWp.checked); } });
+        bulkAddBtn.addEventListener('click', handleBulkAdd);
+        searchInput.addEventListener('input', debounce(renderCards, 250));
+        sortSelect.addEventListener('change', renderCards);
+        backToCategoriesBtn.addEventListener('click', () => { currentView = 'categories'; activeFilter = null; renderApp(); });
+        saveSettingsBtn.addEventListener('click', saveSettings);
+        addGroupForm.addEventListener('submit', (e) => { e.preventDefault(); addGroup(groupNameInput.value, groupColorInput.value); });
+        document.querySelectorAll('#themeSelector button, #cardSizeSelector button').forEach(button => { button.addEventListener('click', (e) => { e.target.parentElement.querySelector('.active')?.classList.remove('active'); e.target.classList.add('active'); }); });
+        addCharacterForm.addEventListener('submit', e => { e.preventDefault(); addCharacter(characterNameInput.value, characterUrlInput.value, characterVpnInput.checked); });
+        stopCharacterBtn.addEventListener('click', stopCharacterPlayback);
+        closeMobileCharBtn.addEventListener('click', stopCharacterPlayback);
+        document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) stopCharacterPlayback(); });
+        loopAllCharactersCheck.addEventListener('change', (e) => { isLoopAllActive = e.target.checked; if (isLoopAllActive && state.characters.length > 0) { currentCharacterIndex = -1; playNextCharacterInLoop(); } else { characterVideoPlayer.loop = true; mobileCharacterPlayer.loop = true; } });
+        const onCharacterVideoEnded = () => { if (isLoopAllActive) playNextCharacterInLoop(); };
+        characterVideoPlayer.addEventListener('ended', onCharacterVideoEnded);
+        mobileCharacterPlayer.addEventListener('ended', onCharacterVideoEnded);
+        openAllBtn.addEventListener('click', async () => { let itemsToOpen = getVisibleItems(); if (!settings.openAllIncludesVideos) itemsToOpen = itemsToOpen.filter(i => i.type === 'website' || i.type === 'image'); if (!settings.openAllIncludesVpn) itemsToOpen = itemsToOpen.filter(i => !i.requiresVpn); itemsToOpen = itemsToOpen.filter(item => !item.isExcluded); if (!itemsToOpen.length) { showCustomModal({ title: 'Nothing to Open', body: 'No items to open in this view (check filters and excluded items).', type: 'alert' }); return; } const hasAdultContent = itemsToOpen.some(item => item.isAdult); let bodyText = `<p>You will open <strong>${itemsToOpen.length}</strong> items in new tabs.</p>${hasAdultContent && !settings.safeMode ? `<p class="text-danger"><strong>Warning:</strong> Includes 18+ content.</p>` : ''}<p class="mb-0">Check your browser's pop-up blocker.</p>`; const confirmed = await showCustomModal({ title: 'Confirm Open All', body: bodyText, confirmText: 'Proceed', confirmClass: hasAdultContent ? 'danger' : 'success' }); if (confirmed) { itemsToOpen.forEach((item, index) => { setTimeout(() => { handleMediaOpen(item, () => openUrl(item.url)); }, index * settings.openDelay); }); } });
+        document.getElementById('exportBtn').addEventListener('click', () => { if (!state.items.length && !state.groups.length && !state.characters.length) return showToast('Nothing to export', 'info'); const blob = new Blob([JSON.stringify({ ...state }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `launcher-backup-${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(a.href); showToast('Data exported!', 'success'); });
+        document.getElementById('importBtn').addEventListener('click', () => importFile.click());
+        importFile.addEventListener('change', () => { const file = importFile.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = async (e) => { try { const imported = JSON.parse(e.target.result); const newItems = await Promise.all((imported.items || []).map(createItemObject)); const newGroups = (imported.groups || []).map(g => ({...g, id: uid() })); const newCharacters = (imported.characters || []).map(c => ({...c, id: uid() })); const confirmed = await showCustomModal({ title: 'Confirm Import', body: `This will add ${newItems.length} items, ${newGroups.length} groups, and ${newCharacters.length} characters.`, confirmText: 'Import' }); if (confirmed) { state.items.push(...newItems.map(i => ({...i, id: uid(), createdAt: i.createdAt || Date.now() }))); state.groups.push(...newGroups); state.characters.push(...newCharacters); await saveStateToDB(state); renderApp(); manageWallpaperLoops(); showToast('Import successful!', 'success'); } } catch (err) { showCustomModal({title: 'Import Failed', body: err.message, type: 'alert'}); } }; reader.readAsText(file); importFile.value = ''; });
+        document.getElementById('clearAll').addEventListener('click', async () => { if (!state.items.length && !state.groups.length && !state.characters.length) return showToast('Nothing to clear', 'info'); const confirmed = await showCustomModal({ title: 'Delete All Data?', body: 'This will permanently delete ALL items, groups, and characters.', confirmText: 'Yes, Delete Everything', confirmClass: 'danger' }); if (confirmed) { state = { items: [], groups: [], characters: [] }; await saveStateToDB(state); renderApp(); stopAllWallpaperLoops(); removeWallpaper(); showToast('All data cleared.', 'danger'); } });
+        document.getElementById('videoModal').addEventListener('hidden.bs.modal', () => { videoPlayerIframe.src = ''; directVideoPlayer.pause(); directVideoPlayer.src = ''; });
+        document.getElementById('imageModal').addEventListener('hidden.bs.modal', () => { imagePlayer.src = ''; });
+        removeWallpaperBtn.addEventListener('click', removeWallpaper);
+        muteWallpaperVideoCheck.addEventListener('change', async (e) => { settings.muteWallpaperVideo = e.target.checked; wallpaperVideo.muted = settings.muteWallpaperVideo; await saveSettingsToDB(settings); });
+        toggleUiBtn.addEventListener('click', () => body.classList.toggle('ui-hidden'));
+        showUiBtn.addEventListener('click', () => body.classList.remove('ui-hidden'));
+        popupPlayer.closeBtn.addEventListener('click', closePopupPlayer);
+        document.addEventListener('click', () => hideAllContextMenus());
+        document.addEventListener('contextmenu', (e) => { if (!e.target.closest('.card')) hideAllContextMenus(); });
+        surpriseMeBtn.addEventListener('click', surpriseMe);
+        
+        loopImagesCheck.addEventListener('change', (e) => {
+            imageLoopIntervalContainer.style.display = e.target.checked ? 'block' : 'none';
+            if(e.target.checked) { loopVideosCheck.checked = false; loopMobileWpCheck.checked = false; mobileWpLoopIntervalContainer.style.display = 'none'; }
+        });
+        loopVideosCheck.addEventListener('change', (e) => {
+            if(e.target.checked) { loopImagesCheck.checked = false; imageLoopIntervalContainer.style.display = 'none'; loopMobileWpCheck.checked = false; mobileWpLoopIntervalContainer.style.display = 'none'; }
+        });
+        imageLoopIntervalInput.addEventListener('input', (e) => { imageLoopIntervalValue.textContent = e.target.value; });
+        loopMobileWpCheck.addEventListener('change', (e) => {
+            mobileWpLoopIntervalContainer.style.display = e.target.checked ? 'block' : 'none';
+            if(e.target.checked) { loopImagesCheck.checked = false; imageLoopIntervalContainer.style.display = 'none'; loopVideosCheck.checked = false; }
+        });
+        mobileWpLoopIntervalInput.addEventListener('input', (e) => { mobileWpLoopIntervalValue.textContent = e.target.value; });
+
+
+        function initializeSortable() {
+            if (sortableInstance) { sortableInstance.destroy(); sortableInstance = null; }
+            if (settings.dragAndDropEnabled) {
+                sortableInstance = new Sortable(grid, { animation: 150, handle: '.draggable', onEnd: async (evt) => { const movedItemId = evt.item.querySelector('.card').dataset.id; const oldIndexInState = state.items.findIndex(item => item.id === movedItemId); const [movedItem] = state.items.splice(oldIndexInState, 1); const visibleItems = getVisibleItems(); if (evt.newIndex >= visibleItems.length) { const lastVisibleItemId = visibleItems.pop()?.id; const targetIndexInState = lastVisibleItemId ? state.items.findIndex(item => item.id === lastVisibleItemId) + 1 : 0; state.items.splice(targetIndexInState, 0, movedItem); } else { const referenceItemId = visibleItems[evt.newIndex].id; const newIndexInState = state.items.findIndex(item => item.id === referenceItemId); state.items.splice(newIndexInState, 0, movedItem); } await saveStateToDB(state); sortSelect.value = 'custom'; renderCards(); }, });
+            }
+        }
+        
+        function showCustomModal(config) {
+            return new Promise(resolve => {
+                const { title, body, confirmText = 'Confirm', cancelText = 'Cancel', type = 'confirm', confirmClass = 'primary' } = config;
+                customModal.title.textContent = title;
+                customModal.body.innerHTML = body;
+                customModal.confirmBtn.textContent = confirmText;
+                customModal.cancelBtn.textContent = cancelText;
+                customModal.confirmBtn.className = `btn btn-${confirmClass}`;
+                customModal.cancelBtn.style.display = type === 'alert' ? 'none' : 'inline-block';
+                customModal.backdrop.classList.add('show');
+                const cleanup = () => { customModal.confirmBtn.onclick = null; customModal.cancelBtn.onclick = null; customModal.backdrop.onclick = null; };
+                const onConfirm = () => { customModal.backdrop.classList.remove('show'); const inputElement = customModal.body.querySelector('textarea, input'); const resolution = inputElement ? { confirmed: true, value: inputElement.value } : true; cleanup(); resolve(resolution); };
+                const onCancel = () => { customModal.backdrop.classList.remove('show'); const resolution = customModal.body.querySelector('textarea, input') ? { confirmed: false, value: null } : false; cleanup(); resolve(resolution); };
+                customModal.confirmBtn.onclick = onConfirm;
+                customModal.cancelBtn.onclick = onCancel;
+                customModal.backdrop.onclick = (e) => { if (e.target === customModal.backdrop) onCancel(); };
+            });
+        }
+        
+        function showToast(message, type = 'info', duration = 3000) { const toast = document.createElement('div'); toast.className = `toast-notification ${type}`; toast.textContent = message; document.getElementById('toastContainer').appendChild(toast); setTimeout(() => { toast.classList.add('fade-out'); toast.addEventListener('animationend', () => toast.remove()); }, duration); }
+
+        function makeDraggable(element, handle) {
+            let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+            handle.onmousedown = dragMouseDown;
+            function dragMouseDown(e) { e.preventDefault(); pos3 = e.clientX; pos4 = e.clientY; document.onmouseup = closeDragElement; document.onmousemove = elementDrag; }
+            function elementDrag(e) { e.preventDefault(); pos1 = pos3 - e.clientX; pos2 = pos4 - e.clientY; pos3 = e.clientX; pos4 = e.clientY; element.style.top = (element.offsetTop - pos2) + "px"; element.style.left = (element.offsetLeft - pos1) + "px"; }
+            function closeDragElement() { document.onmouseup = null; document.onmousemove = null; }
+        }
+
+        function makeResizable(element, handle) {
+            handle.onmousedown = function(e) {
+                e.preventDefault();
+                let startX = e.clientX; let startY = e.clientY;
+                let startWidth = parseInt(document.defaultView.getComputedStyle(element).width, 10);
+                let startHeight = parseInt(document.defaultView.getComputedStyle(element).height, 10);
+                document.onmousemove = function(e) {
+                    const newWidth = startWidth + e.clientX - startX;
+                    const newHeight = startHeight + e.clientY - startY;
+                    if (newWidth > 320) element.style.width = newWidth + 'px';
+                    if (newHeight > 180) element.style.height = newHeight + 'px';
+                };
+                document.onmouseup = function() { document.onmousemove = null; document.onmouseup = null; };
+            };
+        }
+
+        function positionContextMenu(menuElement, event) {
+            const { clientX: mouseX, clientY: mouseY } = event;
+            const { innerWidth: winWidth, innerHeight: winHeight } = window;
+            menuElement.style.display = 'flex';
+            const { offsetWidth: menuWidth, offsetHeight: menuHeight } = menuElement;
+            menuElement.style.left = `${winWidth - mouseX < menuWidth ? mouseX - menuWidth : mouseX}px`;
+            menuElement.style.top = `${winHeight - mouseY < menuHeight ? mouseY - menuHeight : mouseY}px`;
+        }
+
+        function showCardContextMenu(item, event) {
+            hideAllContextMenus();
+            cardContextMenu.innerHTML = '';
+            const createMenuItem = (icon, text, action, className = '') => { const button = document.createElement('button'); button.className = `context-menu-item ${className}`; button.innerHTML = `<i class="fa-solid ${icon}"></i><span>${text}</span>`; button.onclick = (e) => { e.stopPropagation(); hideAllContextMenus(); action(); }; cardContextMenu.appendChild(button); };
+            const createDivider = () => { const divider = document.createElement('div'); divider.className = 'context-menu-divider'; cardContextMenu.appendChild(divider); };
+            
+            if (isMobile() && item.isMobileWallpaper) {
+                createMenuItem('fa-mobile-screen', 'Apply as Wallpaper', () => setWallpaper(item.url, item.type));
+                createMenuItem('fa-person-running', 'Start Mobile Slideshow', async () => {
+                    settings.loopMobileWp = true; settings.loopImages = false; settings.loopVideos = false;
+                    await saveSettingsToDB(settings);
+                    applySettingsDisplay();
+                    showToast('Mobile Wallpaper slideshow started!', 'success');
+                });
+                createDivider();
+            }
+
+            if (item.type === 'website') createMenuItem('fa-arrow-up-right-from-square', 'Open in New Tab', () => handleMediaOpen(item, () => openUrl(item.url)));
+            if (item.type === 'video') createMenuItem('fa-window-maximize', 'Open in Popup', () => openPopupPlayer(item));
+            if ((item.type === 'image' || item.type === 'video') && !item.isMobileWallpaper) createMenuItem('fa-image', 'Set as Wallpaper', () => setWallpaper(item.url, item.type));
+            if (item.type === 'image' || (item.type === 'video' && item.videoType === 'direct')) createMenuItem('fa-download', 'Download', () => downloadItem(item));
+            createMenuItem('fa-note-sticky', 'View/Edit Notes', () => showNotesModal(item.id));
+            createMenuItem('fa-link', 'Copy Link', () => copyToClipboard(item.url, 'Link copied!'));
+            createMenuItem(item.isExcluded ? 'fa-circle-check' : 'fa-ban', item.isExcluded ? "Include in 'Open All'" : "Exclude from 'Open All'", () => toggleExcluded(item.id));
+            createDivider();
+            createMenuItem('fa-trash', 'Delete Item', () => deleteItem(item.id), 'danger');
+            
+            positionContextMenu(cardContextMenu, event);
+        }
+
+        function showCategoryContextMenu(category, event) {
+            hideAllContextMenus();
+            categoryContextMenu.innerHTML = '';
+             const createMenuItem = (icon, text, action, className = '') => { const button = document.createElement('button'); button.className = `context-menu-item ${className}`; button.innerHTML = `<i class="fa-solid ${icon}"></i><span>${text}</span>`; button.onclick = (e) => { e.stopPropagation(); hideAllContextMenus(); action(); }; categoryContextMenu.appendChild(button); };
+            
+            createMenuItem('fa-palette', 'Change Color', () => openGroupColorModal(category.id));
+            
+            positionContextMenu(categoryContextMenu, event);
+        }
+
+        async function openGroupColorModal(groupId) {
+            const group = state.groups.find(g => g.id === groupId);
+            if(!group) return;
+
+            const bodyHtml = `
+                <p class="small text-muted mb-2">Choose a new color for the "${group.name}" group.</p>
+                <div class="d-flex justify-content-center">
+                     <input type="color" id="groupColorPicker" class="form-control form-control-color" value="${group.color || '#8a4dff'}" title="Choose group color" style="width: 80px; height: 50px;">
+                </div>
+            `;
+            const result = await showCustomModal({
+                title: 'Change Group Color',
+                body: bodyHtml,
+                confirmText: 'Save Color'
+            });
+
+            if (result && result.confirmed) {
+                const newColor = customModal.body.querySelector('#groupColorPicker').value;
+                group.color = newColor;
+                await saveStateToDB(state);
+                renderApp();
+                showToast('Group color updated!', 'success');
+            }
+        }
+
+        function hideAllContextMenus() { 
+            if (cardContextMenu) cardContextMenu.style.display = 'none'; 
+            if (categoryContextMenu) categoryContextMenu.style.display = 'none'; 
+        }
+        
+        function initializeShortcuts() {
+            const shortcuts = {
+                'General': [
+                    { keys: ['?'], desc: 'Show this shortcuts guide', action: () => shortcutsModal.show() },
+                    { keys: ['Esc'], desc: 'Close any open modal or popup', action: () => { /* Bootstrap handles this, but good to list */ } },
+                    { keys: ['N'], desc: 'Focus on Name input', action: () => itemName.focus() },
+                    { keys: ['U'], desc: 'Focus on URL input', action: () => itemUrl.focus() },
+                    { keys: ['Ctrl', 'Enter'], desc: 'Submit the Add Item form', action: () => addForm.requestSubmit() },
+                    { keys: ['Ctrl', 'F'], desc: 'Focus on Search bar', action: () => searchInput.focus() },
+                    { keys: ['T'], desc: 'Toggle UI visibility', action: () => body.classList.toggle('ui-hidden') },
+                    { keys: ['B'], desc: 'Back to Categories view', action: () => backToCategoriesBtn.click() },
+                ],
+                'Navigation & Modals': [
+                    { keys: ['S'], desc: 'Open Settings', action: () => settingsModal.show() },
+                    { keys: ['G'], desc: 'Open Groups', action: () => groupsModal.show() },
+                    { keys: ['C'], desc: 'Open Characters', action: () => charactersModal.show() },
+                    { keys: ['E'], desc: 'Export all data', action: () => document.getElementById('exportBtn').click() },
+                    { keys: ['I'], desc: 'Import data', action: () => document.getElementById('importBtn').click() },
+                ],
+                'Item Grid': [
+                    { keys: ['→'], desc: 'Focus on next item', action: () => navigateCards(1) },
+                    { keys: ['←'], desc: 'Focus on previous item', action: () => navigateCards(-1) },
+                    { keys: ['↓'], desc: 'Focus on item below', action: () => navigateCards(getGridColumns()) },
+                    { keys: ['↑'], desc: 'Focus on item above', action: () => navigateCards(-getGridColumns()) },
+                    { keys: ['Enter'], desc: 'Open focused item', action: () => triggerFocusedCardClick() },
+                    { keys: ['Delete'], desc: 'Delete focused item', action: () => triggerFocusedCardAction(deleteItem) },
+                    { keys: ['F'], desc: 'Toggle Favorite for focused item', action: () => triggerFocusedCardAction(toggleFavorite) },
+                    { keys: ['E'], desc: 'Toggle Exclude for focused item', action: () => triggerFocusedCardAction(toggleExcluded) },
+                    { keys: ['N'], desc: 'View/Edit Notes for focused item', action: () => triggerFocusedCardAction(showNotesModal) },
+                ]
+            };
+
+            function renderShortcutsList() {
+                const container = document.getElementById('shortcutsListContainer');
+                container.innerHTML = '<div class="shortcuts-grid"></div>';
+                const grid = container.querySelector('.shortcuts-grid');
+
+                for (const category in shortcuts) {
+                    const categoryDiv = document.createElement('div');
+                    categoryDiv.className = 'shortcut-category';
+                    let itemsHtml = '';
+                    shortcuts[category].forEach(sc => {
+                        const keysHtml = sc.keys.map(key => `<kbd>${key}</kbd>`).join(' + ');
+                        itemsHtml += `<div class="shortcut-item"><span class="description">${sc.desc}</span><span class="keys">${keysHtml}</span></div>`;
+                    });
+                    categoryDiv.innerHTML = `<h6>${category}</h6>${itemsHtml}`;
+                    grid.appendChild(categoryDiv);
+                }
+            }
+
+            function isInputFocused() {
+                return ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
+            }
+
+            function handleKeydown(e) {
+                const isCtrl = e.ctrlKey || e.metaKey;
+
+                if (e.key === '?' && !isInputFocused()) { e.preventDefault(); shortcuts.General[0].action(); }
+                if (e.key === 't' && !isInputFocused()) { e.preventDefault(); shortcuts.General[6].action(); }
+                if (e.key === 'b' && !isInputFocused() && currentView === 'items') { e.preventDefault(); shortcuts.General[7].action(); }
+                
+                if (isCtrl && e.key.toLowerCase() === 'f') {
+                    e.preventDefault();
+                    if (currentView === 'items') shortcuts.General[5].action();
+                }
+
+                if (!isInputFocused()) {
+                    switch (e.key.toLowerCase()) {
+                        case 's': e.preventDefault(); shortcuts['Navigation & Modals'][0].action(); break;
+                        case 'g': e.preventDefault(); shortcuts['Navigation & Modals'][1].action(); break;
+                        case 'c': e.preventDefault(); shortcuts['Navigation & Modals'][2].action(); break;
+                        case 'e': e.preventDefault(); if (!isCtrl) shortcuts['Navigation & Modals'][3].action(); break;
+                        case 'i': e.preventDefault(); shortcuts['Navigation & Modals'][4].action(); break;
+                    }
+                }
+                
+                if (isCtrl && e.key === 'Enter' && (document.activeElement === itemName || document.activeElement === itemUrl)) {
+                    e.preventDefault(); shortcuts.General[4].action();
+                }
+                if (e.key.toLowerCase() === 'n' && !isInputFocused()) { e.preventDefault(); shortcuts.General[2].action(); }
+                if (e.key.toLowerCase() === 'u' && !isInputFocused()) { e.preventDefault(); shortcuts.General[3].action(); }
+                
+                if (currentView === 'items' && !isInputFocused()) {
+                    const itemGridActions = shortcuts['Item Grid'];
+                    switch(e.key) {
+                        case 'ArrowRight': e.preventDefault(); itemGridActions[0].action(); break;
+                        case 'ArrowLeft': e.preventDefault(); itemGridActions[1].action(); break;
+                        case 'ArrowDown': e.preventDefault(); itemGridActions[2].action(); break;
+                        case 'ArrowUp': e.preventDefault(); itemGridActions[3].action(); break;
+                        case 'Enter': if(focusedCardIndex !== -1) { e.preventDefault(); itemGridActions[4].action(); } break;
+                        case 'Delete': if(focusedCardIndex !== -1) { e.preventDefault(); itemGridActions[5].action(); } break;
+                        case 'f': if(focusedCardIndex !== -1) { e.preventDefault(); itemGridActions[6].action(); } break;
+                        case 'e': if(focusedCardIndex !== -1 && !isCtrl) { e.preventDefault(); itemGridActions[7].action(); } break;
+                        case 'n': if(focusedCardIndex !== -1) { e.preventDefault(); itemGridActions[8].action(); } break;
+                    }
+                }
+            }
+            
+            function getGridColumns() {
+                const gridEl = document.getElementById('grid');
+                if (!gridEl) return 1;
+                const gridComputedStyle = window.getComputedStyle(gridEl);
+                const gridTemplateColumns = gridComputedStyle.getPropertyValue('grid-template-columns');
+                return gridTemplateColumns.split(' ').length;
+            }
+
+            function navigateCards(direction) {
+                const cards = Array.from(grid.querySelectorAll('.card'));
+                if (!cards.length) return;
+
+                if(focusedCardIndex !== -1 && cards[focusedCardIndex]) {
+                    cards[focusedCardIndex].classList.remove('is-focused');
+                }
+
+                focusedCardIndex += direction;
+
+                if (focusedCardIndex >= cards.length) focusedCardIndex = 0;
+                if (focusedCardIndex < 0) focusedCardIndex = cards.length - 1;
+
+                const focusedCard = cards[focusedCardIndex];
+                focusedCard.classList.add('is-focused');
+                focusedCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            function triggerFocusedCardClick() {
+                const card = grid.querySelector('.card.is-focused');
+                if(card) {
+                    const clickTarget = card.querySelector('.media-card-thumbnail') || card;
+                    clickTarget.click();
+                }
+            }
+            
+            async function triggerFocusedCardAction(action) {
+                 const card = grid.querySelector('.card.is-focused');
+                 if(card) {
+                     const itemId = card.dataset.id;
+                     if(itemId) await action(itemId);
+                 }
+            }
+            
+            renderShortcutsList();
+            document.addEventListener('keydown', handleKeydown);
+        }
+
+        // --- NEW: Scroll Arrows Logic ---
+        function handlePageScroll() {
+            if (window.scrollY > window.innerHeight / 2) {
+                scrollArrowsContainer.classList.add('visible');
+            } else {
+                scrollArrowsContainer.classList.remove('visible');
+            }
+        }
+        function stopSlowScroll() {
+            if (slowScrollInterval) {
+                clearInterval(slowScrollInterval);
+                slowScrollInterval = null;
+            }
+        }
+        function initializeScrollArrows() {
+            window.addEventListener('scroll', debounce(handlePageScroll, 100));
+            window.addEventListener('mousedown', stopSlowScroll);
+
+            scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            scrollBottomBtn.addEventListener('click', () => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }));
+            
+            scrollTopBtn.addEventListener('dblclick', () => {
+                stopSlowScroll();
+                slowScrollInterval = setInterval(() => {
+                    window.scrollBy(0, -10);
+                    if (window.scrollY === 0) stopSlowScroll();
+                }, 15);
+            });
+            scrollBottomBtn.addEventListener('dblclick', () => {
+                stopSlowScroll();
+                slowScrollInterval = setInterval(() => {
+                    window.scrollBy(0, 10);
+                    if (window.innerHeight + window.scrollY >= document.body.scrollHeight) stopSlowScroll();
+                }, 15);
+            });
+        }
+
+        // --- INITIALIZATION ---
+        async function initialize() {
+            try {
+                db = await dbPromise;
+                settings = await loadSettingsFromDB();
+                state = await loadStateFromDB();
+                applySettingsDisplay();
+                makeDraggable(popupPlayer.container, popupPlayer.header);
+                makeResizable(popupPlayer.container, popupPlayer.resizeHandle);
+                
+                if (!isMobile()) {
+                    initializeShortcuts();
+                    initializeScrollArrows();
+                }
+
+                renderApp();
+            } catch (error) {
+                console.error("Failed to initialize the application:", error);
+                alert("Fatal Error: Could not initialize the database. The application cannot start. Please ensure your browser supports IndexedDB and is not in a private/incognito mode that blocks it.");
+            }
+        }
+
+        initialize();
+    });
+    </script>
+</body>
+</html>
+
+
